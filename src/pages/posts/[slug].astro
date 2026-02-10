@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post }
+  }));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<'posts'> };
+const { Content } = await post.render();
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+---
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="post-card">
+    <div class="post-meta">
+      <span>{fmt.format(post.data.date)}</span>
+      {post.data.category && <span class="badge">{post.data.category}</span>}
+    </div>
+    <h1>{post.data.title}</h1>
+    <p class="post-meta">{post.data.description}</p>
+
+    <Content />
+
+    {post.data.tags?.length ? (
+      <div class="tags">
+        {post.data.tags.map((tag) => (
+          <a class="tag" href={`/tags/${tag}/`}>#{tag}</a>
+        ))}
+      </div>
+    ) : null}
+  </article>
+</BaseLayout>

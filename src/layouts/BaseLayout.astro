@@ -1,0 +1,308 @@
+---
+import '../styles/global.css';
+import { ViewTransitions } from 'astro:transitions';
+import '@fortawesome/fontawesome-free/css/all.min.css';
+import { getCollection } from 'astro:content';
+
+const {
+  title = 'Blog Astro',
+  description = 'Chia sẻ và ghi chép cá nhân',
+  siteTitle = 'AstroBlog',
+} = Astro.props;
+
+const path = Astro.url?.pathname ?? '/';
+const topbarCrumb = path === '/' ? siteTitle : `${siteTitle} > ${title}`;
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const recentlyUpdated = posts
+  .slice()
+  .sort((a, b) => {
+    const ta = (a.data.updated ?? a.data.date).getTime();
+    const tb = (b.data.updated ?? b.data.date).getTime();
+    return tb - ta;
+  })
+  .slice(0, 5);
+
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="topbar-breadcrumb" content={topbarCrumb} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <ViewTransitions />
+  </head>
+  <body class="layout">
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside class="sidebar" data-astro-transition-persist="sidebar">
+      <div class="profile">
+        <div class="avatar-frame">
+          <img src="/avatar.jpg" alt="Profile photo" class="avatar" onerror="this.style.display='none';" />
+        </div>
+        <div class="name">Your Name</div>
+        <div class="role">A noob hacking log</div>
+      </div>
+      <nav class="nav">
+        {(() => {
+          const path = Astro.url?.pathname ?? '/';
+          const isActive = (href: string) =>
+            path === href || (href !== '/' && path.startsWith(href));
+          return (
+            <>
+              <a href="/" aria-current={isActive('/') ? 'page' : undefined} class={isActive('/') ? 'active' : ''}>
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+              </a>
+              <a
+                href="/categories"
+                aria-current={isActive('/categories') ? 'page' : undefined}
+                class={isActive('/categories') ? 'active' : ''}
+              >
+                <i class="fa-solid fa-stream"></i>
+                <span>Categories</span>
+              </a>
+              <a href="/tags" aria-current={isActive('/tags') ? 'page' : undefined} class={isActive('/tags') ? 'active' : ''}>
+                <i class="fa-solid fa-tags"></i>
+                <span>Tags</span>
+              </a>
+              <a
+                href="/archives"
+                aria-current={isActive('/archives') ? 'page' : undefined}
+                class={isActive('/archives') ? 'active' : ''}
+              >
+                <i class="fa-regular fa-calendar"></i>
+                <span>Archives</span>
+              </a>
+              <a href="/about" aria-current={isActive('/about') ? 'page' : undefined} class={isActive('/about') ? 'active' : ''}>
+                <i class="fa-regular fa-user"></i>
+                <span>About</span>
+              </a>
+            </>
+          );
+        })()}
+      </nav>
+      <div class="social" aria-label="Social links">
+        <a href="https://github.com" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="mailto:hello@example.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+        <a href="https://x.com" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="https://t.me" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar" data-astro-transition-persist="topbar">
+        <div class="topbar-rail">
+          <div class="topbar-main">
+            <div class="topbar-left">
+              <button class="sidebar-toggle" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+            </div>
+            <div class="branding" data-topbar-branding>{topbarCrumb}</div>
+          </div>
+          <div class="topbar-actions">
+            <button class="search-toggle" aria-label="Search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button class="theme-toggle" type="button" aria-label="Toggle theme">
+              <i class="fa-regular fa-lightbulb" data-theme-icon></i>
+            </button>
+            <div class="search-box">
+              <input type="search" placeholder="Search" class="search" aria-label="Search" />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="main-rail">
+          <div class="main-content">
+            <slot />
+          </div>
+          <aside class="right-sidebar" data-astro-transition-persist="right-sidebar" aria-label="Right sidebar">
+            <section class="right-sidebar-section">
+              <div class="right-sidebar-title">Recently Updated</div>
+              <ul class="right-sidebar-list" aria-label="Recently updated posts">
+                {recentlyUpdated.map((p) => (
+                  <li>
+                    <a href={`/posts/${p.slug}/`}>
+                      <span class="rs-title">{p.data.title}</span>
+                      <span class="rs-date">{fmt.format(p.data.updated ?? p.data.date)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>Built with Astro • {new Date().getFullYear()}</span>
+      </footer>
+    </div>
+    <script>
+      if (typeof window !== 'undefined') {
+        const getPathname = () => window.location.pathname || '/';
+
+        const syncTopbar = () => {
+          const el = document.querySelector('[data-topbar-branding]');
+          if (!el) return;
+          const crumb =
+            document.querySelector('meta[name="topbar-breadcrumb"]')?.getAttribute('content') ||
+            document.title;
+          el.textContent = crumb || '';
+        };
+
+        const syncSidebarActive = () => {
+          const path = getPathname();
+          const nav = document.querySelector('.sidebar .nav');
+          if (!nav) return;
+
+          const links = Array.from(nav.querySelectorAll('a')) as HTMLAnchorElement[];
+          links.forEach((a) => {
+            // Normalize href to pathname for both relative and absolute URLs.
+            let hrefPath = '/';
+            try {
+              hrefPath = new URL(a.getAttribute('href') || '/', window.location.origin).pathname;
+            } catch {}
+
+            const isActive = path === hrefPath || (hrefPath !== '/' && path.startsWith(hrefPath));
+            a.classList.toggle('active', isActive);
+            if (isActive) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+          });
+        };
+
+        const bindOnce = (el, key, fn) => {
+          if (!el) return;
+          if (el.dataset[key]) return;
+          el.dataset[key] = '1';
+          fn(el);
+        };
+
+        const THEME_KEY = 'ui:bulb';
+
+        const getBulb = () => {
+          try {
+            return localStorage.getItem(THEME_KEY) === 'on' ? 'on' : 'off';
+          } catch {
+            return 'off';
+          }
+        };
+
+        const setBulb = (v) => {
+          try {
+            localStorage.setItem(THEME_KEY, v);
+          } catch {}
+        };
+
+        const applyBulbUI = () => {
+          const btn = document.querySelector('.theme-toggle');
+          const icon = document.querySelector('[data-theme-icon]');
+          if (!btn || !icon) return;
+
+          const isOn = getBulb() === 'on';
+          // off: regular (outline). on: solid (filled).
+          icon.classList.toggle('fa-regular', !isOn);
+          icon.classList.toggle('fa-solid', isOn);
+          btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+          btn.setAttribute('aria-label', isOn ? 'Lights on' : 'Lights off');
+        };
+
+        const setupChrome = () => {
+          const body = document.body;
+          const sidebar = document.querySelector('.sidebar');
+          const toggle = document.querySelector('.sidebar-toggle');
+          const backdrop = document.querySelector('.sidebar-backdrop');
+          const icon = toggle?.querySelector('i');
+          const searchToggle = document.querySelector('.search-toggle');
+          const searchInput = document.querySelector('.search') as HTMLInputElement | null;
+          const themeToggle = document.querySelector('.theme-toggle');
+
+          const closeSidebar = () => {
+            body.classList.remove('sidebar-open');
+            icon?.classList.remove('fa-xmark');
+            icon?.classList.add('fa-bars');
+          };
+
+          const closeSearch = () => {
+            body.classList.remove('search-open');
+          };
+
+          bindOnce(toggle, 'boundToggle', (btn) => {
+            btn.addEventListener('click', () => {
+              const next = !document.body.classList.contains('sidebar-open');
+              document.body.classList.toggle('sidebar-open', next);
+              if (next) {
+                icon?.classList.remove('fa-bars');
+                icon?.classList.add('fa-xmark');
+              } else {
+                icon?.classList.remove('fa-xmark');
+                icon?.classList.add('fa-bars');
+              }
+              if (next) closeSearch();
+            });
+          });
+
+          bindOnce(searchToggle, 'boundSearchToggle', (btn) => {
+            btn.addEventListener('click', () => {
+              const next = !document.body.classList.contains('search-open');
+              document.body.classList.toggle('search-open', next);
+              if (next) {
+                closeSidebar();
+                searchInput?.focus();
+              }
+            });
+          });
+
+          // Backdrop may be swapped by view transitions; re-bind safely each page load.
+          bindOnce(backdrop, 'boundBackdrop', (el) => {
+            el.addEventListener('click', () => {
+              closeSidebar();
+              closeSearch();
+            });
+          });
+
+          // Sidebar is persisted; bind once to its links for mobile close-on-nav.
+          if (sidebar) {
+            const links = Array.from(sidebar.querySelectorAll('a'));
+            links.forEach((a) => {
+              bindOnce(a, 'boundSidebarLink', (link) => {
+                link.addEventListener('click', () => closeSidebar());
+              });
+            });
+          }
+
+          bindOnce(themeToggle, 'boundThemeToggle', (btn) => {
+            btn.addEventListener('click', () => {
+              const next = getBulb() === 'on' ? 'off' : 'on';
+              setBulb(next);
+              applyBulbUI();
+            });
+          });
+        };
+
+        const onPage = () => {
+          setupChrome();
+          syncTopbar();
+          syncSidebarActive();
+          applyBulbUI();
+        };
+
+        document.addEventListener('astro:page-load', onPage);
+        document.addEventListener('astro:after-swap', onPage);
+        onPage();
+      }
+    </script>
+  </body>
+</html>

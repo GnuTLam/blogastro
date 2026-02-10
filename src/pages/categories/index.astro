@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const catMap = new Map<string, number>();
+posts.forEach((post) => {
+  const category = post.data.category ?? 'Khác';
+  catMap.set(category, (catMap.get(category) ?? 0) + 1);
+});
+const categories = Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]);
+---
+<BaseLayout title="Categories" description="Browse categories">
+  <h1>Categories</h1>
+  <div class="categories">
+    {categories.map(([cat, count]) => (
+      <a class="category" href={`/categories/${cat}/`}>
+        {cat} · {count}
+      </a>
+    ))}
+  </div>
+</BaseLayout>

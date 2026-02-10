@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+const { post } = Astro.props as { post: CollectionEntry<'posts'> };
+const { data } = post;
+const formatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const publishDate = formatter.format(data.date);
+const coverSrc =
+  typeof data.cover === 'string' && data.cover.trim()
+    ? data.cover.startsWith('http://') || data.cover.startsWith('https://')
+      ? data.cover
+      : `/${data.cover.replace(/^\/+/, '')}`
+    : undefined;
+const hasCover = Boolean(coverSrc);
+const postHref = `/posts/${post.slug}/`;
+---
+<article class={`post-card${hasCover ? ' has-cover' : ''}${data.pinned ? ' is-pinned' : ''}`}>
+  {data.pinned && (
+    <div class="post-pin" aria-hidden="true">
+      <i class="fa-solid fa-thumbtack"></i>
+    </div>
+  )}
+  <div class="post-card-main">
+    <a href={postHref}>
+      <h2 class="post-title">{data.title}</h2>
+    </a>
+
+    <p class="post-excerpt">{data.description}</p>
+
+    <div class="post-meta-row">
+      <div class="post-meta-left">
+        <span class="meta-date">
+          <i class="fa-regular fa-calendar"></i>
+          <time datetime={data.date.toISOString()}>{publishDate}</time>
+        </span>
+        {data.category && <span class="badge">{data.category}</span>}
+      </div>
+    </div>
+  </div>
+
+  {hasCover && (
+    <div class="post-card-media">
+      <a href={postHref} aria-label={`Open ${data.title}`}>
+        <img src={coverSrc} alt={data.title} loading="lazy" decoding="async" />
+      </a>
+    </div>
+  )}
+</article>
