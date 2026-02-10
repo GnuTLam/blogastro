@@ -21,9 +21,7 @@
   --right-sidebar-width: 300px;
   --right-sidebar-gap: 40px;
   --page-pad-left: 28px;
-  --page-pad-right: 84px;
   --right-rail-offset: 150px;
-  --shell-pad-right: calc(var(--right-rail-offset) + var(--right-sidebar-width) + var(--right-sidebar-gap));
   --content-width: 860px;
   color-scheme: dark;
 }
@@ -846,11 +844,6 @@ body.search-open {
 
   .main {
     padding: 20px 18px 28px;
-  }
-
-  /* Chirpy-like: hide right sidebar on smaller screens. */
-  .right-sidebar {
-    display: none;
   }
 
   .sidebar {
