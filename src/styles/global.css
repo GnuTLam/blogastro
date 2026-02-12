@@ -32,6 +32,16 @@
   }
 }
 
+/* Medium desktop band: keep 2-column rail without content/sidebar overlap. */
+@media (max-width: 1240px) and (min-width: 961px) {
+  :root {
+    --content-width: 780px;
+    --right-sidebar-width: 260px;
+    --right-sidebar-gap: 28px;
+    --right-rail-offset: 110px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -387,10 +397,12 @@ body.search-open {
 
 .main-content {
   width: min(var(--content-width), 100%);
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  overflow-x: hidden;
 }
 
 .right-sidebar {
