@@ -8,15 +8,88 @@ posts.forEach((post) => {
   const category = post.data.category ?? 'Khác';
   catMap.set(category, (catMap.get(category) ?? 0) + 1);
 });
-const categories = Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]);
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/['"]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const GROUPS: Array<{ title: string; categories: string[] }> = [
+  { title: 'Foundation', categories: ['Getting Started', 'Guides'] },
+  { title: 'Workflow', categories: ['Tools', 'Notes'] },
+  { title: 'Craft', categories: ['Design', 'Writing', 'Roundup'] },
+];
+
+const used = new Set<string>();
+const grouped = GROUPS.map((group) => {
+  const items = group.categories
+    .filter((cat) => catMap.has(cat))
+    .map((cat) => {
+      used.add(cat);
+      return { name: cat, count: catMap.get(cat) ?? 0, slug: slugify(cat) };
+    })
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+  return {
+    title: group.title,
+    items,
+    categoryCount: items.length,
+    postCount: items.reduce((sum, item) => sum + item.count, 0),
+  };
+}).filter((group) => group.categoryCount > 0);
+
+const uncategorized = Array.from(catMap.entries())
+  .filter(([cat]) => !used.has(cat))
+  .map(([name, count]) => ({ name, count, slug: slugify(name) }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+if (uncategorized.length > 0) {
+  grouped.push({
+    title: 'More',
+    items: uncategorized,
+    categoryCount: uncategorized.length,
+    postCount: uncategorized.reduce((sum, item) => sum + item.count, 0),
+  });
+}
 ---
 <BaseLayout title="Categories" description="Browse categories">
-  <h1>Categories</h1>
-  <div class="categories">
-    {categories.map(([cat, count]) => (
-      <a class="category" href={`/categories/${cat}/`}>
-        {cat} · {count}
-      </a>
-    ))}
-  </div>
+  <section class="categories-page">
+    <h1>Categories</h1>
+    {grouped.length === 0 ? (
+      <p class="cat-empty">No categories yet.</p>
+    ) : (
+      <div class="cat-groups">
+        {grouped.map((group) => (
+          <details class="cat-group-card" open>
+            <summary class="cat-group-header">
+              <div class="cat-group-label">
+                <i class="fa-regular fa-folder-open"></i>
+                <span>{group.title}</span>
+                <span class="cat-group-meta">
+                  {group.categoryCount} categories, {group.postCount} posts
+                </span>
+              </div>
+              <i class="fa-solid fa-angle-down cat-toggle-icon" aria-hidden="true"></i>
+            </summary>
+            <ul class="cat-sub-list">
+              {group.items.map((item) => (
+                <li>
+                  <a href={`/categories/${item.slug}/`}>
+                    <span class="cat-sub-name">
+                      <i class="fa-regular fa-folder"></i>
+                      {item.name}
+                    </span>
+                    <span class="cat-sub-count">{item.count} posts</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    )}
+  </section>
 </BaseLayout>

@@ -1,23 +1,50 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
+  const slugify = (value: string) =>
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/['"]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  const catSet = new Set<string>();
-  posts.forEach((p) => catSet.add(p.data.category ?? 'Khác'));
-  return Array.from(catSet).map((category) => ({ params: { category } }));
+  const categories = Array.from(
+    new Set(posts.map((p) => p.data.category ?? 'Khác')),
+  ).sort((a, b) => a.localeCompare(b));
+
+  return categories.map((categoryName) => ({
+    params: { category: slugify(categoryName) },
+    props: { categoryName },
+  }));
 }
 
-const { category } = Astro.params;
+const { categoryName } = Astro.props as { categoryName: string };
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
-  .filter((post) => (post.data.category ?? 'Khác') === category)
+  .filter((post) => (post.data.category ?? 'Khác') === categoryName)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 ---
-<BaseLayout title={`Category ${category}`} description={`Posts in category ${category}`}>
-  <h1>Category: {category}</h1>
-  <section class="grid-posts">
-    {posts.map((post) => <PostCard post={post} key={post.id} />)}
+<BaseLayout title={`Category ${categoryName}`} description={`Posts in category ${categoryName}`}>
+  <section class="category-posts-page">
+    <h1>Category: {categoryName}</h1>
+    {posts.length === 0 ? (
+      <p class="cat-empty">No posts yet in this category.</p>
+    ) : (
+      <ul class="category-post-list">
+        {posts.map((post) => (
+          <li>
+            <a href={`/posts/${post.slug}/`} class="category-post-row">
+              <span class="category-post-title">{post.data.title}</span>
+              <span class="category-post-date">{fmt.format(post.data.date)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 </BaseLayout>
