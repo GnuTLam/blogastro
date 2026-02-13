@@ -23,7 +23,7 @@
   --page-pad-left: 28px;
   --right-rail-offset: 150px;
   --content-width: 860px;
-  --back-to-top-bottom: 32px;
+  --back-to-top-bottom: 40px;
   color-scheme: dark;
 }
 
@@ -1446,7 +1446,7 @@ body.search-open {
 /* Chirpy-like step-down: hide right rail first on medium viewports. */
 @media (max-width: 1200px) and (min-width: 961px) {
   :root {
-    --back-to-top-bottom: 28px;
+    --back-to-top-bottom: 36px;
   }
 
   .topbar-rail {
@@ -1507,7 +1507,7 @@ body.search-open {
     --sidebar-profile-nav-gap: 48px;
     --sidebar-indent: 0px;
     --sidebar-avatar: 128px;
-    --back-to-top-bottom: 24px;
+    --back-to-top-bottom: 32px;
   }
 
   .layout {
@@ -1650,7 +1650,7 @@ body.search-open {
     --sidebar-gap: 22px;
     --sidebar-profile-nav-gap: 40px;
     --sidebar-avatar: 104px;
-    --back-to-top-bottom: 20px;
+    --back-to-top-bottom: 28px;
   }
 
   .topbar {
