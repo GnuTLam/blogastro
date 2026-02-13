@@ -1410,10 +1410,10 @@ body.search-open {
 
 .back-to-top {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  width: 40px;
-  height: 40px;
+  right: clamp(14px, calc(var(--right-rail-offset) * 0.45), 64px);
+  bottom: clamp(14px, 2.2vw, 28px);
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 3px solid var(--border-dark);
@@ -1435,6 +1435,10 @@ body.search-open {
 
 .back-to-top:hover {
   border-color: var(--accent);
+}
+
+.back-to-top i {
+  font-size: 0.95rem;
 }
 
 /* Chirpy-like step-down: hide right rail first on medium viewports. */
@@ -1597,6 +1601,13 @@ body.search-open {
     width: calc(var(--archive-line-x) - 10px);
     font-size: 1.12rem;
   }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 40px;
+    height: 40px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1695,8 +1706,8 @@ body.search-open {
   }
 
   .back-to-top {
-    right: 14px;
-    bottom: 14px;
+    right: 12px;
+    bottom: 12px;
     width: 36px;
     height: 36px;
   }
