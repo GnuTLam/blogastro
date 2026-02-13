@@ -255,6 +255,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             decodeHtmlEntities(value)
               .replace(/\u007f/g, '\n')
               .replace(/\u00a0/g, ' ')
+              .replace(/[\u200B-\u200D\uFEFF]/g, '')
               .replace(/\r\n?/g, '\n')
               .trim();
 
@@ -273,95 +274,57 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
           const mermaid = await ensureMermaid();
 
-          const toProcess = new Set<HTMLElement>();
-          mermaidPres.forEach((pre) => toProcess.add(pre));
+          const freshPres = new Set<HTMLElement>();
+          mermaidPres.forEach((pre) => freshPres.add(pre));
           classicCodes.forEach((code) => {
             const pre = code.closest('pre');
-            if (pre) toProcess.add(pre as HTMLElement);
+            if (pre) freshPres.add(pre as HTMLElement);
           });
-          failedMermaidBlocks.forEach((node) => toProcess.add(node));
-          const jobs: Array<{ target: HTMLElement; candidates: string[] }> = [];
-          toProcess.forEach((pre) => {
-            if (pre.matches('.mermaid.mermaid-error')) {
-              const retryText = normalizeMermaidSource(pre.textContent ?? '');
-              if (retryText) jobs.push({ target: pre, candidates: [retryText] });
-              return;
-            }
+
+          const jobs: Array<{ target: HTMLElement; source: string; isRetry?: boolean }> = [];
+
+          freshPres.forEach((pre) => {
             const expressiveRoot = pre.closest('.expressive-code') as HTMLElement | null;
             const replaceTarget = expressiveRoot ?? pre;
             if (replaceTarget.dataset.mermaidProcessed === '1') return;
 
-            const code = pre.querySelector('code');
-            const expressiveCopyBtn = expressiveRoot?.querySelector('.copy button') as HTMLButtonElement | null;
-            const encodedFromDataset = expressiveCopyBtn?.dataset.code ?? '';
-            const encodedFromAttr = expressiveCopyBtn?.getAttribute('data-code') ?? '';
-            const decodedFromAttr = encodedFromDataset || encodedFromAttr;
-            const decodedFromLines = expressiveRoot
-              ? Array.from(expressiveRoot.querySelectorAll('.ec-line .code'))
-                  .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
-                  .join('\n')
-              : '';
-            const decodedFromCode = code?.textContent || '';
-            const decodedFromPre = pre.textContent || '';
-            const candidateSet = new Set<string>();
-            [decodedFromAttr, decodedFromLines, decodedFromCode, decodedFromPre]
-              .map((raw) => normalizeMermaidSource(raw))
-              .filter(Boolean)
-              .forEach((src) => {
-                candidateSet.add(src);
-                candidateSet.add(
-                  normalizeMermaidSource(src.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&'))
-                );
-                candidateSet.add(
-                  normalizeMermaidSource(src.replace(/[\u200B-\u200D\uFEFF]/g, ''))
-                );
-              });
+            // Use visual code content as source of truth to avoid copy-button encoding quirks.
+            const source = normalizeMermaidSource(pre.textContent ?? '');
+            if (!source) return;
+            jobs.push({ target: replaceTarget, source });
+          });
 
-            const candidates = Array.from(candidateSet).filter(Boolean);
-            if (!candidates.length) return;
-
-            jobs.push({ target: replaceTarget, candidates });
+          failedMermaidBlocks.forEach((node) => {
+            const source = normalizeMermaidSource(node.textContent ?? '');
+            if (!source) return;
+            jobs.push({ target: node, source, isRetry: true });
           });
 
           let renderIndex = 0;
           for (const job of jobs) {
-            let validSource = '';
-            let lastErr: unknown = null;
-            for (const src of job.candidates) {
-              if (!src) continue;
-              try {
-                await mermaid.parse(src);
-                validSource = src;
-                break;
-              } catch (err) {
-                lastErr = err;
-              }
+            let container: HTMLElement;
+            if (job.isRetry && job.target.matches('.mermaid')) {
+              container = job.target;
+              container.classList.remove('mermaid-error');
+              container.textContent = job.source;
+            } else {
+              container = document.createElement('div');
+              container.className = 'mermaid';
+              container.textContent = job.source;
+              job.target.dataset.mermaidProcessed = '1';
+              job.target.replaceWith(container);
             }
-            if (!validSource) {
-              console.error('Mermaid parse failed', lastErr);
-              continue;
-            }
-
-            const container = document.createElement('div');
-            container.className = 'mermaid';
-            container.textContent = validSource;
-            job.target.dataset.mermaidProcessed = '1';
-            job.target.replaceWith(container);
 
             try {
               renderIndex += 1;
               const id = `mermaid-${Date.now()}-${renderIndex}`;
-              const rendered = await mermaid.render(id, validSource);
+              const rendered = await mermaid.render(id, job.source);
               container.innerHTML = rendered.svg;
               if (typeof rendered.bindFunctions === 'function') rendered.bindFunctions(container);
-            } catch (renderErr) {
-              try {
-                await mermaid.run({ nodes: [container] });
-              } catch (runErr) {
-                console.error('Mermaid render failed', { renderErr, runErr, source: validSource });
-                container.classList.add('mermaid-error');
-                container.textContent = validSource;
-              }
+            } catch (err) {
+              console.error('Mermaid render failed', { err, source: job.source });
+              container.classList.add('mermaid-error');
+              container.textContent = job.source;
             }
           }
         };
