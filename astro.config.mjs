@@ -12,6 +12,9 @@ export default defineConfig({
   integrations: [
     expressiveCode({
       themes: ['github-dark'],
+      defaultProps: {
+        frame: 'code'
+      },
       plugins: [pluginCollapsibleSections()]
     }),
     mdx()
