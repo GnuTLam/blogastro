@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 const {
   title = 'Blog Astro',
   description = 'Chia sẻ và ghi chép cá nhân',
-  siteTitle = 'AstroBlog',
+  siteTitle = 'Home',
 } = Astro.props;
 
 const path = Astro.url?.pathname ?? '/';
@@ -219,6 +219,124 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           btn.setAttribute('aria-label', isOn ? 'Lights on' : 'Lights off');
         };
 
+        let mermaidReady: Promise<any> | null = null;
+        const ensureMermaid = async () => {
+          if (!mermaidReady) {
+            mermaidReady = import('mermaid').then((m) => {
+              const api = m.default ?? m;
+              api.initialize({
+                startOnLoad: false,
+                securityLevel: 'loose',
+                theme: 'dark',
+              });
+              return api;
+            });
+          }
+          return mermaidReady;
+        };
+
+        const renderMermaid = async () => {
+          const mermaidPres = Array.from(
+            document.querySelectorAll(
+              'pre[data-language="mermaid"], pre.language-mermaid, pre.astro-code.language-mermaid, pre.astro-code[data-language="mermaid"]'
+            )
+          ) as HTMLElement[];
+          const classicCodes = Array.from(
+            document.querySelectorAll('pre code.language-mermaid, code.language-mermaid')
+          ) as HTMLElement[];
+          if (!mermaidPres.length && !classicCodes.length) return;
+
+          const mermaid = await ensureMermaid();
+          const nodes: HTMLElement[] = [];
+
+          const toProcess = new Set<HTMLElement>();
+          mermaidPres.forEach((pre) => toProcess.add(pre));
+          classicCodes.forEach((code) => {
+            const pre = code.closest('pre');
+            if (pre) toProcess.add(pre as HTMLElement);
+          });
+
+          toProcess.forEach((pre) => {
+            if (pre.dataset.mermaidProcessed === '1') return;
+            const code = pre.querySelector('code');
+            if (!pre) return;
+            const text = (code?.textContent ?? pre.textContent ?? '').trim();
+            if (!text) return;
+
+            const container = document.createElement('div');
+            container.className = 'mermaid';
+            container.textContent = text;
+            pre.dataset.mermaidProcessed = '1';
+            pre.replaceWith(container);
+            nodes.push(container);
+          });
+
+          if (!nodes.length) return;
+          try {
+            await mermaid.run({ nodes });
+          } catch (err) {
+            console.error('Mermaid render failed', err);
+          }
+        };
+
+        const setupCodeCopy = () => {
+          const blocks = Array.from(document.querySelectorAll('pre, pre.astro-code')) as HTMLElement[];
+          blocks.forEach((pre) => {
+            if (pre.dataset.copyBound === '1') return;
+            // Mermaid blocks are rendered to <div class="mermaid"> and should not have copy buttons.
+            if (
+              pre.matches('[data-language="mermaid"], .language-mermaid') ||
+              pre.querySelector('code.language-mermaid')
+            ) {
+              return;
+            }
+
+            const parent = pre.parentElement;
+            let wrapper: HTMLElement | null = null;
+            if (parent?.classList.contains('code-block-wrap')) wrapper = parent;
+            else {
+              wrapper = document.createElement('div');
+              wrapper.className = 'code-block-wrap';
+              pre.before(wrapper);
+              wrapper.appendChild(pre);
+            }
+
+            let btn = wrapper.querySelector('.code-copy-btn') as HTMLButtonElement | null;
+            if (!btn) {
+              btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'code-copy-btn';
+              btn.setAttribute('aria-label', 'Copy code');
+              btn.textContent = 'Copy';
+              wrapper.appendChild(btn);
+            }
+
+            if (btn.dataset.copyBound !== '1') {
+              btn.dataset.copyBound = '1';
+              btn.addEventListener('click', async () => {
+                const code = pre.querySelector('code');
+                const text = (code?.textContent ?? pre.textContent ?? '').trimEnd();
+                if (!text) return;
+                try {
+                  await navigator.clipboard.writeText(text);
+                  btn.textContent = 'Copied';
+                  window.setTimeout(() => {
+                    btn.textContent = 'Copy';
+                  }, 1200);
+                } catch (err) {
+                  console.error('Copy failed', err);
+                  btn.textContent = 'Failed';
+                  window.setTimeout(() => {
+                    btn.textContent = 'Copy';
+                  }, 1200);
+                }
+              });
+            }
+
+            pre.dataset.copyBound = '1';
+          });
+        };
+
         const setupChrome = () => {
           const body = document.body;
           const sidebar = document.querySelector('.sidebar');
@@ -292,11 +410,13 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           });
         };
 
-        const onPage = () => {
+        const onPage = async () => {
           setupChrome();
           syncTopbar();
           syncSidebarActive();
           applyBulbUI();
+          await renderMermaid();
+          setupCodeCopy();
         };
 
         document.addEventListener('astro:page-load', onPage);

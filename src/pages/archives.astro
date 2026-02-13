@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import PostCard from '../components/PostCard.astro';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -14,17 +13,29 @@ const byYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
   return acc;
 }, {});
 const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
+const dateFmt = new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short' });
 ---
 <BaseLayout title="Archives" description="All posts by year">
-  <h1>Archives</h1>
-  {years.map((year) => (
-    <section>
-      <h2>{year}</h2>
-      <div class="grid-posts">
-        {byYear[year].map((post) => (
-          <PostCard post={post} key={post.id} />
-        ))}
-      </div>
-    </section>
-  ))}
+  <section class="archives-page">
+    <h1>Archives</h1>
+    <div class="archives-timeline">
+      {years.map((year) => (
+        <section class="archive-year-group">
+          <div class="archive-year-heading">
+            <span class="year-dot" aria-hidden="true"></span>
+            <h2 class="year-label">{year}</h2>
+          </div>
+          <ul class="archive-posts-list">
+            {byYear[year].map((post) => (
+              <li class="archive-post-item">
+                <span class="archive-post-date">{dateFmt.format(post.data.date)}</span>
+                <span class="archive-post-dot" aria-hidden="true"></span>
+                <a href={`/posts/${post.slug}/`} class="archive-post-title">{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
 </BaseLayout>

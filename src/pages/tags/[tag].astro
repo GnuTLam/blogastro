@@ -1,23 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
 import { getCollection } from 'astro:content';
+import { buildUniqueSlugMap } from '../../utils/slug';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  const tagSet = new Set<string>();
-  posts.forEach((p) => p.data.tags?.forEach((t) => tagSet.add(t)));
-  return Array.from(tagSet).map((tag) => ({ params: { tag } }));
+  const tags = Array.from(new Set(posts.flatMap((p) => p.data.tags ?? []))).sort((a, b) => a.localeCompare(b));
+  const tagSlugMap = buildUniqueSlugMap(tags, 'tag');
+
+  return tags.map((tagName) => ({
+    params: { tag: tagSlugMap.get(tagName) },
+    props: { tagName },
+  }));
 }
 
-const { tag } = Astro.params;
+const { tagName } = Astro.props as { tagName: string };
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
-  .filter((post) => post.data.tags?.includes(tag ?? ''))
+  .filter((post) => post.data.tags?.includes(tagName))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 ---
-<BaseLayout title={`Tag #${tag}`} description={`Posts tagged #${tag}`}>
-  <h1>Tag: #{tag}</h1>
-  <section class="grid-posts">
-    {posts.map((post) => <PostCard post={post} key={post.id} />)}
+<BaseLayout title={`Tag #${tagName}`} description={`Posts tagged #${tagName}`}>
+  <section class="category-posts-page">
+    <h1>Tag: #{tagName}</h1>
+    {posts.length === 0 ? (
+      <p class="cat-empty">No posts yet with this tag.</p>
+    ) : (
+      <ul class="category-post-list">
+        {posts.map((post) => (
+          <li>
+            <a href={`/posts/${post.slug}/`} class="category-post-row">
+              <span class="category-post-title">{post.data.title}</span>
+              <span class="category-post-date">{fmt.format(post.data.date)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 </BaseLayout>

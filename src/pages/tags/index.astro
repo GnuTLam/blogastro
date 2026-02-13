@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { buildUniqueSlugMap } from '../../utils/slug';
 
 const posts = await getCollection('posts', ({ data }) => !data.draft);
 const tagMap = new Map<string, number>();
@@ -10,12 +11,13 @@ posts.forEach((post) => {
   });
 });
 const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
+const tagSlugMap = buildUniqueSlugMap(tags.map(([tag]) => tag).sort((a, b) => a.localeCompare(b)), 'tag');
 ---
 <BaseLayout title="Tags" description="Browse tags">
   <h1>Tags</h1>
   <div class="tags">
     {tags.map(([tag, count]) => (
-      <a class="tag" href={`/tags/${tag}/`}>
+      <a class="tag" href={`/tags/${tagSlugMap.get(tag)}/`}>
         #{tag} · {count}
       </a>
     ))}

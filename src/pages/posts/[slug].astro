@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { buildUniqueSlugMap } from '../../utils/slug';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -13,9 +14,12 @@ export async function getStaticPaths() {
 const { post } = Astro.props as { post: CollectionEntry<'posts'> };
 const { Content } = await post.render();
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const tagSourcePosts = await getCollection('posts', ({ data }) => !data.draft);
+const allTags = Array.from(new Set(tagSourcePosts.flatMap((p) => p.data.tags ?? []))).sort((a, b) => a.localeCompare(b));
+const tagSlugMap = buildUniqueSlugMap(allTags, 'tag');
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article class="post-card">
+  <article class="post-card post-article">
     <div class="post-meta">
       <span>{fmt.format(post.data.date)}</span>
       {post.data.category && <span class="badge">{post.data.category}</span>}
@@ -28,7 +32,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
     {post.data.tags?.length ? (
       <div class="tags">
         {post.data.tags.map((tag) => (
-          <a class="tag" href={`/tags/${tag}/`}>#{tag}</a>
+          <a class="tag" href={`/tags/${tagSlugMap.get(tag)}/`}>#{tag}</a>
         ))}
       </div>
     ) : null}

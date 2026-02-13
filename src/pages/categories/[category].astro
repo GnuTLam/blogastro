@@ -1,23 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { buildUniqueSlugMap } from '../../utils/slug';
 
 export async function getStaticPaths() {
-  const slugify = (value: string) =>
-    value
-      .toLowerCase()
-      .trim()
-      .replace(/['"]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-
   const posts = await getCollection('posts', ({ data }) => !data.draft);
   const categories = Array.from(
     new Set(posts.map((p) => p.data.category ?? 'Khác')),
   ).sort((a, b) => a.localeCompare(b));
+  const categorySlugMap = buildUniqueSlugMap(categories, 'category');
 
   return categories.map((categoryName) => ({
-    params: { category: slugify(categoryName) },
+    params: { category: categorySlugMap.get(categoryName) },
     props: { categoryName },
   }));
 }

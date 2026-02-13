@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { buildUniqueSlugMap } from '../../utils/slug';
 
 const posts = await getCollection('posts', ({ data }) => !data.draft);
 const catMap = new Map<string, number>();
@@ -9,13 +10,7 @@ posts.forEach((post) => {
   catMap.set(category, (catMap.get(category) ?? 0) + 1);
 });
 
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/['"]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+const categorySlugMap = buildUniqueSlugMap(Array.from(catMap.keys()).sort((a, b) => a.localeCompare(b)), 'category');
 
 const GROUPS: Array<{ title: string; categories: string[] }> = [
   { title: 'Foundation', categories: ['Getting Started', 'Guides'] },
@@ -29,7 +24,7 @@ const grouped = GROUPS.map((group) => {
     .filter((cat) => catMap.has(cat))
     .map((cat) => {
       used.add(cat);
-      return { name: cat, count: catMap.get(cat) ?? 0, slug: slugify(cat) };
+      return { name: cat, count: catMap.get(cat) ?? 0, slug: categorySlugMap.get(cat) ?? 'category' };
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
@@ -43,7 +38,7 @@ const grouped = GROUPS.map((group) => {
 
 const uncategorized = Array.from(catMap.entries())
   .filter(([cat]) => !used.has(cat))
-  .map(([name, count]) => ({ name, count, slug: slugify(name) }))
+  .map(([name, count]) => ({ name, count, slug: categorySlugMap.get(name) ?? 'category' }))
   .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
 if (uncategorized.length > 0) {
