@@ -421,6 +421,34 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           });
         };
 
+        const setupHeadingAnchors = () => {
+          const headings = Array.from(document.querySelectorAll('.post-prose :is(h2, h3, h4)')) as HTMLElement[];
+          headings.forEach((heading) => {
+            if (!heading.id) return;
+            if (heading.dataset.anchorBound === '1') return;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'heading-anchor-btn';
+            btn.setAttribute('aria-label', `Copy link to ${heading.textContent ?? 'section'}`);
+            btn.innerHTML = '<i class="fa-solid fa-link"></i>';
+
+            btn.addEventListener('click', async () => {
+              const url = `${window.location.origin}${window.location.pathname}#${heading.id}`;
+              try {
+                await navigator.clipboard.writeText(url);
+                btn.classList.add('copied');
+                window.setTimeout(() => btn.classList.remove('copied'), 1200);
+              } catch (err) {
+                console.error('Copy heading link failed', err);
+              }
+            });
+
+            heading.appendChild(btn);
+            heading.dataset.anchorBound = '1';
+          });
+        };
+
         const setupReadingProgress = () => {
           const indicator = document.querySelector('[data-reading-progress]') as HTMLElement | null;
           if (!indicator) return;
@@ -554,6 +582,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           syncSidebarActive();
           applyBulbUI();
           setupAdmonitions();
+          setupHeadingAnchors();
           setupReadingProgress();
           setupBackToTop();
           await renderMermaid();
