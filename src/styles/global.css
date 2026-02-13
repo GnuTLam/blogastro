@@ -57,26 +57,46 @@ pre.astro-code {
 
 .code-block-wrap {
   position: relative;
+  margin: 1rem 0;
+  border: 3px solid var(--border-dark);
+  box-shadow: inset 0 0 0 2px var(--border-light), 2px 2px 0 0 #00000080;
+  background: #0e1d30;
+  overflow: hidden;
 }
 
 .code-block-wrap pre,
 .code-block-wrap pre.astro-code {
-  margin: 1rem 0;
-  padding-top: 2.1rem;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.code-block-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 2px solid var(--border-light);
+  background: color-mix(in srgb, var(--bg-panel) 74%, #10243b 26%);
+}
+
+.code-lang {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--accent-2);
 }
 
 .code-copy-btn {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.65rem;
-  min-width: 62px;
+  min-width: 68px;
   height: 28px;
   padding: 0 10px;
   border: 2px solid var(--border-dark);
   background: color-mix(in srgb, var(--bg-panel) 76%, #0f2034 24%);
   color: var(--fg);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   line-height: 1;
   cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--border-light);
@@ -98,6 +118,19 @@ pre code {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+}
+
+.expressive-code {
+  margin: 1rem 0;
+  border: 3px solid var(--border-dark);
+  box-shadow: inset 0 0 0 2px var(--border-light), 2px 2px 0 0 #00000080;
+  overflow: hidden;
+}
+
+.expressive-code .frame.has-title,
+.expressive-code .frame {
+  border: 0 !important;
+  border-radius: 0 !important;
 }
 
 :where(p, li, td, th, blockquote) > code {
@@ -363,6 +396,20 @@ body.search-open {
   z-index: 10;
 }
 
+.reading-progress {
+  height: 3px;
+  width: 100%;
+  background: color-mix(in srgb, var(--bg-panel) 88%, #081321 12%);
+}
+
+.reading-progress > span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.12s linear;
+}
+
 .topbar-rail {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--right-sidebar-width);
@@ -590,6 +637,24 @@ body.search-open {
   min-width: 0;
 }
 
+.post-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
+
+.post-stats span {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 2px solid var(--border-dark);
+  box-shadow: inset 0 0 0 1px var(--border-light);
+  background: color-mix(in srgb, var(--bg-panel) 74%, #10243b 26%);
+}
+
 /* Dedicated prose rules for single post content.
    Keep this namespaced to avoid affecting list cards and sidebars. */
 .post-prose > :where(h1, h2, h3, h4, h5, h6) {
@@ -662,6 +727,45 @@ body.search-open {
   color: color-mix(in srgb, var(--fg) 90%, var(--muted) 10%);
 }
 
+.post-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.post-prose blockquote.admonition {
+  border-left-width: 0;
+  border: 2px solid var(--border-light);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-light) 70%, transparent);
+  padding: 0.72rem 0.9rem;
+}
+
+.post-prose .admonition-title {
+  margin: 0 0 0.4rem;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.post-prose .admonition-note {
+  background: color-mix(in srgb, var(--bg-panel) 74%, #123053 26%);
+}
+
+.post-prose .admonition-tip {
+  border-color: #3f7d63;
+  background: color-mix(in srgb, var(--bg-panel) 72%, #173c32 28%);
+}
+
+.post-prose .admonition-important {
+  border-color: #6578b3;
+  background: color-mix(in srgb, var(--bg-panel) 72%, #1e2f56 28%);
+}
+
+.post-prose .admonition-warning,
+.post-prose .admonition-caution {
+  border-color: #8a5a2a;
+  background: color-mix(in srgb, var(--bg-panel) 70%, #4a2a10 30%);
+}
+
 .post-prose hr {
   border: 0;
   height: 2px;
@@ -697,6 +801,16 @@ body.search-open {
   width: 100%;
   overflow-x: auto;
   white-space: normal;
+}
+
+.post-prose thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.post-prose tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--bg-panel) 70%, #10253d 30%);
 }
 
 .post-prose details {
@@ -1219,6 +1333,35 @@ body.search-open {
   border-top: 3px solid var(--border-dark);
 }
 
+.back-to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--border-dark);
+  box-shadow: inset 0 0 0 2px var(--border-light), 2px 2px 0 0 #00000080;
+  background: var(--bg-panel);
+  color: var(--fg);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.15s ease;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  border-color: var(--accent);
+}
+
 /* Chirpy-like step-down: hide right rail first on medium viewports. */
 @media (max-width: 1200px) and (min-width: 961px) {
   .topbar-rail {
@@ -1474,6 +1617,13 @@ body.search-open {
 
   .main {
     padding: 20px 18px 28px;
+  }
+
+  .back-to-top {
+    right: 14px;
+    bottom: 14px;
+    width: 36px;
+    height: 36px;
   }
 
   .sidebar {

@@ -121,6 +121,9 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             </div>
           </div>
         </div>
+        <div class="reading-progress" aria-hidden="true">
+          <span data-reading-progress></span>
+        </div>
       </header>
 
       <main class="main">
@@ -150,6 +153,9 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
         <span>Built with Astro • {new Date().getFullYear()}</span>
       </footer>
     </div>
+    <button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top>
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
     <script>
       if (typeof window !== 'undefined') {
         const getPathname = () => window.location.pathname || '/';
@@ -325,14 +331,34 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
               wrapper.appendChild(pre);
             }
 
-            let btn = wrapper.querySelector('.code-copy-btn') as HTMLButtonElement | null;
+            let top = wrapper.querySelector('.code-block-top') as HTMLDivElement | null;
+            if (!top) {
+              top = document.createElement('div');
+              top.className = 'code-block-top';
+              wrapper.prepend(top);
+            }
+
+            let lang = top.querySelector('.code-lang') as HTMLSpanElement | null;
+            if (!lang) {
+              lang = document.createElement('span');
+              lang.className = 'code-lang';
+              top.appendChild(lang);
+            }
+            const dataLang = pre.getAttribute('data-language');
+            const classLang =
+              pre.className.match(/\blanguage-([a-z0-9_-]+)/i)?.[1] ||
+              pre.querySelector('code')?.className.match(/\blanguage-([a-z0-9_-]+)/i)?.[1];
+            const language = (dataLang || classLang || 'text').toUpperCase();
+            lang.textContent = language;
+
+            let btn = top.querySelector('.code-copy-btn') as HTMLButtonElement | null;
             if (!btn) {
               btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'code-copy-btn';
               btn.setAttribute('aria-label', 'Copy code');
               btn.textContent = 'Copy';
-              wrapper.appendChild(btn);
+              top.appendChild(btn);
             }
 
             if (btn.dataset.copyBound !== '1') {
@@ -358,6 +384,94 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             }
 
             pre.dataset.copyBound = '1';
+          });
+        };
+
+        const setupAdmonitions = () => {
+          const titleMap: Record<string, string> = {
+            note: 'Note',
+            tip: 'Tip',
+            important: 'Important',
+            warning: 'Warning',
+            caution: 'Caution',
+          };
+
+          const blocks = Array.from(document.querySelectorAll('.post-prose blockquote')) as HTMLElement[];
+          blocks.forEach((block) => {
+            if (block.dataset.admonitionBound === '1') return;
+            const first = block.querySelector('p');
+            const lead = (first?.textContent ?? '').trim();
+            const match = lead.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
+            if (!match) return;
+
+            const tone = match[1].toLowerCase();
+            const rest = match[2] ?? '';
+
+            block.classList.add('admonition', `admonition-${tone}`);
+            const heading = document.createElement('p');
+            heading.className = 'admonition-title';
+            heading.textContent = titleMap[tone] ?? 'Note';
+            block.prepend(heading);
+
+            if (first) {
+              if (rest) first.textContent = rest;
+              else first.remove();
+            }
+            block.dataset.admonitionBound = '1';
+          });
+        };
+
+        const setupReadingProgress = () => {
+          const indicator = document.querySelector('[data-reading-progress]') as HTMLElement | null;
+          if (!indicator) return;
+
+          const calculate = () => {
+            const article = document.querySelector('.post-prose') as HTMLElement | null;
+            if (!article) {
+              indicator.style.width = '0%';
+              return;
+            }
+            const rect = article.getBoundingClientRect();
+            const start = window.scrollY + rect.top - 90;
+            const end = start + article.offsetHeight - window.innerHeight * 0.35;
+            const range = Math.max(1, end - start);
+            const progress = Math.min(1, Math.max(0, (window.scrollY - start) / range));
+            indicator.style.width = `${Math.round(progress * 100)}%`;
+          };
+
+          if (!window.__blogProgressTick) {
+            window.__blogProgressTick = () => {
+              if (typeof window.__blogProgressCalc === 'function') window.__blogProgressCalc();
+            };
+            window.addEventListener('scroll', window.__blogProgressTick, { passive: true });
+            window.addEventListener('resize', window.__blogProgressTick);
+          }
+          window.__blogProgressCalc = calculate;
+          calculate();
+        };
+
+        const setupBackToTop = () => {
+          const btn = document.querySelector('[data-back-to-top]') as HTMLButtonElement | null;
+          if (!btn) return;
+
+          const sync = () => {
+            btn.classList.toggle('show', window.scrollY > 420);
+          };
+
+          if (!window.__blogBackToTopTick) {
+            window.__blogBackToTopTick = () => {
+              if (typeof window.__blogBackToTopSync === 'function') window.__blogBackToTopSync();
+            };
+            window.addEventListener('scroll', window.__blogBackToTopTick, { passive: true });
+            window.addEventListener('resize', window.__blogBackToTopTick);
+          }
+          window.__blogBackToTopSync = sync;
+          sync();
+
+          bindOnce(btn, 'boundBackToTop', (el) => {
+            el.addEventListener('click', () => {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
           });
         };
 
@@ -439,6 +553,9 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           syncTopbar();
           syncSidebarActive();
           applyBulbUI();
+          setupAdmonitions();
+          setupReadingProgress();
+          setupBackToTop();
           await renderMermaid();
           setupCodeCopy();
         };

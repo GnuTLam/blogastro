@@ -14,6 +14,15 @@ export async function getStaticPaths() {
 const { post } = Astro.props as { post: CollectionEntry<'posts'> };
 const { Content } = await render(post);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const rawBody = post.body ?? '';
+const wordCount = rawBody
+  .replace(/```[\s\S]*?```/g, ' ')
+  .replace(/`[^`]*`/g, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(wordCount / 220));
 const tagSourcePosts = await getCollection('posts', ({ data }) => !data.draft);
 const allTags = Array.from(new Set(tagSourcePosts.flatMap((p) => p.data.tags ?? []))).sort((a, b) => a.localeCompare(b));
 const tagSlugMap = buildUniqueSlugMap(allTags, 'tag');
@@ -23,6 +32,10 @@ const tagSlugMap = buildUniqueSlugMap(allTags, 'tag');
     <div class="post-meta">
       <span>{fmt.format(post.data.date)}</span>
       {post.data.category && <span class="badge">{post.data.category}</span>}
+    </div>
+    <div class="post-stats" aria-label="Post reading information">
+      <span>{readingMinutes} min read</span>
+      <span>{wordCount.toLocaleString('en-US')} words</span>
     </div>
     <h1>{post.data.title}</h1>
     <p class="post-meta">{post.data.description}</p>
