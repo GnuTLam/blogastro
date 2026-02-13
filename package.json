@@ -10,9 +10,14 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@astrojs/mdx": "^4.3.13",
+    "@expressive-code/plugin-collapsible-sections": "^0.41.6",
     "@fortawesome/fontawesome-free": "^7.1.0",
     "astro": "^5.0.0",
-    "mermaid": "^11.12.2"
+    "astro-expressive-code": "^0.41.6",
+    "mermaid": "^11.12.2",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.9.3",
