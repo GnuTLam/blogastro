@@ -251,6 +251,12 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             textarea.innerHTML = value;
             return textarea.value;
           };
+          const normalizeMermaidSource = (value: string) =>
+            decodeHtmlEntities(value)
+              .replace(/\u007f/g, '\n')
+              .replace(/\u00a0/g, ' ')
+              .replace(/\r\n?/g, '\n')
+              .trim();
 
           const mermaidPres = Array.from(
             document.querySelectorAll(
@@ -278,27 +284,49 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
             const code = pre.querySelector('code');
             const expressiveCopyBtn = expressiveRoot?.querySelector('.copy button') as HTMLButtonElement | null;
-            const encoded = expressiveCopyBtn?.getAttribute('data-code');
-            const decodedFromAttr = encoded ? decodeHtmlEntities(encoded.replace(/\u007f/g, '\n')) : '';
+            const encodedFromDataset = expressiveCopyBtn?.dataset.code ?? '';
+            const encodedFromAttr = expressiveCopyBtn?.getAttribute('data-code') ?? '';
+            const decodedFromAttr = encodedFromDataset || encodedFromAttr;
             const decodedFromLines = expressiveRoot
               ? Array.from(expressiveRoot.querySelectorAll('.ec-line .code'))
                   .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
                   .join('\n')
               : '';
             const raw = decodedFromAttr || decodedFromLines || code?.textContent || pre.textContent || '';
-            const text = raw
-              .replace(/\u007f/g, '\n')
-              .replace(/\r\n?/g, '\n')
-              .trim();
+            const text = normalizeMermaidSource(raw);
             if (!text) return;
 
             jobs.push({ target: replaceTarget, text });
           });
 
           for (const job of jobs) {
+            const candidates = [
+              job.text,
+              normalizeMermaidSource(job.text),
+              normalizeMermaidSource(
+                job.text.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&')
+              ),
+            ];
+            let validSource = '';
+            let lastErr: unknown = null;
+            for (const src of candidates) {
+              if (!src) continue;
+              try {
+                await mermaid.parse(src);
+                validSource = src;
+                break;
+              } catch (err) {
+                lastErr = err;
+              }
+            }
+            if (!validSource) {
+              console.error('Mermaid parse failed', lastErr);
+              continue;
+            }
+
             const container = document.createElement('div');
             container.className = 'mermaid';
-            container.textContent = job.text;
+            container.textContent = validSource;
             job.target.dataset.mermaidProcessed = '1';
             job.target.replaceWith(container);
 
@@ -307,7 +335,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             } catch (err) {
               console.error('Mermaid render failed', err);
               container.classList.add('mermaid-error');
-              container.textContent = job.text;
+              container.textContent = validSource;
             }
           }
         };
