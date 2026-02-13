@@ -576,6 +576,7 @@ body.search-open {
 }
 
 .post-article {
+  background: transparent;
   border: none;
   box-shadow: none;
 }

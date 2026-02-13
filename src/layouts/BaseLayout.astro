@@ -222,7 +222,13 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
         let mermaidReady: Promise<any> | null = null;
         const ensureMermaid = async () => {
           if (!mermaidReady) {
-            mermaidReady = import('mermaid').then((m) => {
+            mermaidReady = (async () => {
+              try {
+                return await import('mermaid/dist/mermaid.esm.min.mjs');
+              } catch {
+                return await import('mermaid');
+              }
+            })().then((m) => {
               const api = m.default ?? m;
               api.initialize({
                 startOnLoad: false,
