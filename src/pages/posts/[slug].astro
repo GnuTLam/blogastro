@@ -30,21 +30,10 @@ const sortedPosts = tagSourcePosts.slice().sort((a, b) => b.data.date.getTime() 
 const currentIndex = sortedPosts.findIndex((p) => p.id === post.id);
 const newerPost = currentIndex > 0 ? sortedPosts[currentIndex - 1] : null;
 const olderPost = currentIndex >= 0 && currentIndex < sortedPosts.length - 1 ? sortedPosts[currentIndex + 1] : null;
-const currentTags = new Set((post.data.tags ?? []).map((t) => t.toLowerCase()));
-const relatedPosts = sortedPosts
-  .filter((p) => p.id !== post.id)
-  .map((candidate) => {
-    const sharedTagCount = (candidate.data.tags ?? []).filter((t) => currentTags.has(t.toLowerCase())).length;
-    const categoryBoost = post.data.category && candidate.data.category === post.data.category ? 0.5 : 0;
-    return { post: candidate, score: sharedTagCount + categoryBoost };
-  })
-  .filter((item) => item.score > 0)
-  .sort((a, b) => b.score - a.score || b.post.data.date.getTime() - a.post.data.date.getTime())
-  .slice(0, 3)
-  .map((item) => item.post);
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
   <article class="post-card post-article post-prose">
+    <h1>{post.data.title}</h1>
     <div class="post-meta">
       <span>{fmt.format(post.data.date)}</span>
       {post.data.category && <span class="badge">{post.data.category}</span>}
@@ -53,46 +42,9 @@ const relatedPosts = sortedPosts
       <span>{readingMinutes} min read</span>
       <span>{wordCount.toLocaleString('en-US')} words</span>
     </div>
-    <h1>{post.data.title}</h1>
     <p class="post-meta">{post.data.description}</p>
 
     <Content />
-
-    <nav class="post-nav" aria-label="Post navigation">
-      {newerPost ? (
-        <a class="post-nav-link post-nav-newer" href={`/posts/${newerPost.id}/`}>
-          <span class="post-nav-label">Newer Post</span>
-          <span class="post-nav-title">{newerPost.data.title}</span>
-        </a>
-      ) : (
-        <span class="post-nav-empty" aria-hidden="true"></span>
-      )}
-      {olderPost ? (
-        <a class="post-nav-link post-nav-older" href={`/posts/${olderPost.id}/`}>
-          <span class="post-nav-label">Older Post</span>
-          <span class="post-nav-title">{olderPost.data.title}</span>
-        </a>
-      ) : (
-        <span class="post-nav-empty" aria-hidden="true"></span>
-      )}
-    </nav>
-
-    {relatedPosts.length ? (
-      <section class="related-posts" aria-label="Related posts">
-        <h2>Related Posts</h2>
-        <div class="related-posts-grid">
-          {relatedPosts.map((related) => (
-            <a class="related-post-card" href={`/posts/${related.id}/`}>
-              <span class="related-post-title">{related.data.title}</span>
-              <span class="related-post-meta">
-                {fmt.format(related.data.date)}
-                {related.data.category ? ` • ${related.data.category}` : ''}
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
-    ) : null}
 
     {post.data.tags?.length ? (
       <div class="tags">
@@ -100,6 +52,23 @@ const relatedPosts = sortedPosts
           <a class="tag" href={`/tags/${tagSlugMap.get(tag)}/`}>#{tag}</a>
         ))}
       </div>
+    ) : null}
+
+    {(newerPost || olderPost) ? (
+      <nav class="post-nav" aria-label="Post navigation">
+        {newerPost ? (
+          <a class="post-nav-link post-nav-newer" href={`/posts/${newerPost.id}/`}>
+            <span class="post-nav-label">Newer Post</span>
+            <span class="post-nav-title">{newerPost.data.title}</span>
+          </a>
+        ) : null}
+        {olderPost ? (
+          <a class="post-nav-link post-nav-older" href={`/posts/${olderPost.id}/`}>
+            <span class="post-nav-label">Older Post</span>
+            <span class="post-nav-title">{olderPost.data.title}</span>
+          </a>
+        ) : null}
+      </nav>
     ) : null}
   </article>
 </BaseLayout>
