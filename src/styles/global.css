@@ -587,8 +587,7 @@ body.search-open {
   background: transparent;
   border: none;
   box-shadow: none;
-  /* Keep wide markdown blocks from painting into the right rail on narrow layouts. */
-  overflow-x: clip;
+  min-width: 0;
 }
 
 /* Dedicated prose rules for single post content.
@@ -690,6 +689,7 @@ body.search-open {
 
 .post-prose :where(pre, pre.astro-code, .expressive-code, .mermaid, table) {
   max-width: 100%;
+  overflow-x: auto;
 }
 
 .post-prose table {
