@@ -30,7 +30,7 @@ const dateFmt = new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short
               <li class="archive-post-item">
                 <span class="archive-post-date">{dateFmt.format(post.data.date)}</span>
                 <span class="archive-post-dot" aria-hidden="true"></span>
-                <a href={`/posts/${post.slug}/`} class="archive-post-title">{post.data.title}</a>
+                <a href={`/posts/${post.id}/`} class="archive-post-title">{post.data.title}</a>
               </li>
             ))}
           </ul>

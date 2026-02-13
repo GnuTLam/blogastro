@@ -1,18 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { buildUniqueSlugMap } from '../../utils/slug';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post }
   }));
 }
 
 const { post } = Astro.props as { post: CollectionEntry<'posts'> };
-const { Content } = await post.render();
+const { Content } = await render(post);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 const tagSourcePosts = await getCollection('posts', ({ data }) => !data.draft);
 const allTags = Array.from(new Set(tagSourcePosts.flatMap((p) => p.data.tags ?? []))).sort((a, b) => a.localeCompare(b));

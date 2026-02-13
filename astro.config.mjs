@@ -5,10 +5,11 @@ export default defineConfig({
   srcDir: 'src',
   trailingSlash: 'ignore',
   markdown: {
-    syntaxHighlight: 'shiki',           // hoặc 'prism' | false
+    syntaxHighlight: {
+      type: 'shiki',
+      excludeLangs: ['mermaid', 'math']
+    },
     shikiConfig: { theme: 'github-dark' },
-    gfm: true,                          // bảng, task list, ...
-    // rehypePlugins: [...],            // nếu cần (vd. Mermaid)
-    // remarkPlugins: [...],
-  },
+    gfm: true
+  }
 });

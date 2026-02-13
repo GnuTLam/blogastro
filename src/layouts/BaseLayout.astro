@@ -134,7 +134,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
               <ul class="right-sidebar-list" aria-label="Recently updated posts">
                 {recentlyUpdated.map((p) => (
                   <li>
-                    <a href={`/posts/${p.slug}/`}>
+                    <a href={`/posts/${p.id}/`}>
                       <span class="rs-title">{p.data.title}</span>
                       <span class="rs-date">{fmt.format(p.data.updated ?? p.data.date)}</span>
                     </a>

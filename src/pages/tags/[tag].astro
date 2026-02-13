@@ -30,7 +30,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
       <ul class="category-post-list">
         {posts.map((post) => (
           <li>
-            <a href={`/posts/${post.slug}/`} class="category-post-row">
+            <a href={`/posts/${post.id}/`} class="category-post-row">
               <span class="category-post-title">{post.data.title}</span>
               <span class="category-post-date">{fmt.format(post.data.date)}</span>
             </a>

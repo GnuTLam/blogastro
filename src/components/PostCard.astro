@@ -12,7 +12,7 @@ const coverSrc =
       : `/${data.cover.replace(/^\/+/, '')}`
     : undefined;
 const hasCover = Boolean(coverSrc);
-const postHref = `/posts/${post.slug}/`;
+const postHref = `/posts/${post.id}/`;
 ---
 <article class={`post-card${hasCover ? ' has-cover' : ''}${data.pinned ? ' is-pinned' : ''}`}>
   {data.pinned && (
