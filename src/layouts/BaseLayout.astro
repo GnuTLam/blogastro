@@ -266,7 +266,10 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           const classicCodes = Array.from(
             document.querySelectorAll('pre code.language-mermaid, code.language-mermaid')
           ) as HTMLElement[];
-          if (!mermaidPres.length && !classicCodes.length) return;
+          const failedMermaidBlocks = Array.from(
+            document.querySelectorAll('.mermaid.mermaid-error')
+          ) as HTMLElement[];
+          if (!mermaidPres.length && !classicCodes.length && !failedMermaidBlocks.length) return;
 
           const mermaid = await ensureMermaid();
 
@@ -276,8 +279,14 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             const pre = code.closest('pre');
             if (pre) toProcess.add(pre as HTMLElement);
           });
+          failedMermaidBlocks.forEach((node) => toProcess.add(node));
           const jobs: Array<{ target: HTMLElement; text: string }> = [];
           toProcess.forEach((pre) => {
+            if (pre.matches('.mermaid.mermaid-error')) {
+              const retryText = normalizeMermaidSource(pre.textContent ?? '');
+              if (retryText) jobs.push({ target: pre, text: retryText });
+              return;
+            }
             const expressiveRoot = pre.closest('.expressive-code') as HTMLElement | null;
             const replaceTarget = expressiveRoot ?? pre;
             if (replaceTarget.dataset.mermaidProcessed === '1') return;
@@ -299,6 +308,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             jobs.push({ target: replaceTarget, text });
           });
 
+          let renderIndex = 0;
           for (const job of jobs) {
             const candidates = [
               job.text,
@@ -331,11 +341,19 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             job.target.replaceWith(container);
 
             try {
-              await mermaid.run({ nodes: [container] });
-            } catch (err) {
-              console.error('Mermaid render failed', err);
-              container.classList.add('mermaid-error');
-              container.textContent = validSource;
+              renderIndex += 1;
+              const id = `mermaid-${Date.now()}-${renderIndex}`;
+              const rendered = await mermaid.render(id, validSource);
+              container.innerHTML = rendered.svg;
+              if (typeof rendered.bindFunctions === 'function') rendered.bindFunctions(container);
+            } catch (renderErr) {
+              try {
+                await mermaid.run({ nodes: [container] });
+              } catch (runErr) {
+                console.error('Mermaid render failed', { renderErr, runErr, source: validSource });
+                container.classList.add('mermaid-error');
+                container.textContent = validSource;
+              }
             }
           }
         };
