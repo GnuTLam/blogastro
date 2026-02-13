@@ -245,6 +245,13 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
         };
 
         const renderMermaid = async () => {
+          const decodeHtmlEntities = (value: string) => {
+            if (!value.includes('&')) return value;
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = value;
+            return textarea.value;
+          };
+
           const mermaidPres = Array.from(
             document.querySelectorAll(
               'pre[data-language="mermaid"], pre.language-mermaid, pre.astro-code.language-mermaid, pre.astro-code[data-language="mermaid"]'
@@ -272,7 +279,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             const code = pre.querySelector('code');
             const expressiveCopyBtn = expressiveRoot?.querySelector('.copy button') as HTMLButtonElement | null;
             const encoded = expressiveCopyBtn?.getAttribute('data-code');
-            const decodedFromAttr = encoded ? encoded.replace(/\u007f/g, '\n') : '';
+            const decodedFromAttr = encoded ? decodeHtmlEntities(encoded.replace(/\u007f/g, '\n')) : '';
             const decodedFromLines = expressiveRoot
               ? Array.from(expressiveRoot.querySelectorAll('.ec-line .code'))
                   .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
