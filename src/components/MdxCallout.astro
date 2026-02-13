@@ -6,12 +6,11 @@ interface Props {
 
 const { title = 'MDX Callout', tone = 'info' } = Astro.props as Props;
 
-const toneClass =
-  tone === 'warn' ? 'mdx-callout-warn' : tone === 'ok' ? 'mdx-callout-ok' : 'mdx-callout-info';
+const admonitionTone = tone === 'warn' ? 'warning' : tone === 'ok' ? 'tip' : 'note';
 ---
 
-<aside class={`mdx-callout ${toneClass}`}>
-  <strong>{title}</strong>
+<aside class={`mdx-callout admonition admonition-${admonitionTone}`}>
+  <p class="admonition-title">{title}</p>
   <div class="mdx-callout-body">
     <slot />
   </div>
@@ -20,29 +19,9 @@ const toneClass =
 <style>
   .mdx-callout {
     margin: 1rem 0;
-    padding: 0.75rem 0.9rem;
-    border: 2px solid var(--border-light);
-    background: color-mix(in srgb, var(--bg-panel) 76%, #10233a 24%);
   }
 
-  .mdx-callout-info {
-    border-left: 4px solid var(--accent);
-  }
-
-  .mdx-callout-warn {
-    border-left: 4px solid var(--warn);
-  }
-
-  .mdx-callout-ok {
-    border-left: 4px solid #5eb87a;
-  }
-
-  .mdx-callout strong {
-    display: block;
-    margin-bottom: 0.35rem;
-  }
-
-  .mdx-callout-body :global(p) {
+  .mdx-callout-body :global(p:last-child) {
     margin: 0;
   }
 </style>
