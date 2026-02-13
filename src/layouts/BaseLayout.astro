@@ -289,7 +289,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             if (pre) freshPres.add(pre as HTMLElement);
           });
 
-          const jobs: Array<{ target: HTMLElement; source: string; isRetry?: boolean }> = [];
+          const jobs: Array<{ target: HTMLElement; candidates: string[]; isRetry?: boolean }> = [];
 
           freshPres.forEach((pre) => {
             const expressiveRoot = pre.closest('.expressive-code') as HTMLElement | null;
@@ -305,24 +305,43 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
                   .join('\n')
               : '';
             const fromPre = pre.textContent ?? '';
-            const source = normalizeMermaidSource(fromCopy || fromLines || fromPre);
-            if (!source) return;
-            jobs.push({ target: replaceTarget, source });
+            const candidates = Array.from(
+              new Set(
+                [fromCopy, fromLines, fromPre]
+                  .map((value) => normalizeMermaidSource(value))
+                  .filter(Boolean)
+              )
+            );
+            if (!candidates.length) return;
+            jobs.push({ target: replaceTarget, candidates });
           });
 
           failedMermaidBlocks.forEach((node) => {
             const source = normalizeMermaidSource(node.textContent ?? '');
             if (!source) return;
-            jobs.push({ target: node, source, isRetry: true });
+            jobs.push({ target: node, candidates: [source], isRetry: true });
           });
 
           for (const job of jobs) {
+            let source = '';
+            for (const candidate of job.candidates) {
+              try {
+                await mermaid.parse(candidate);
+                source = candidate;
+                break;
+              } catch {}
+            }
+            if (!source) {
+              console.error('Mermaid parse failed for all candidates', job.candidates);
+              continue;
+            }
+
             let container: HTMLElement;
             let wrap: HTMLElement | null = null;
             if (job.isRetry && job.target.matches('.mermaid')) {
               container = job.target;
               container.classList.remove('mermaid-error');
-              container.textContent = job.source;
+              container.textContent = source;
               wrap = container.closest('.mermaid-wrap');
             } else {
               wrap = document.createElement('div');
@@ -358,21 +377,21 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
               container = document.createElement('div');
               container.className = 'mermaid';
-              container.textContent = job.source;
+              container.textContent = source;
               wrap.appendChild(toolbar);
               wrap.appendChild(container);
               job.target.dataset.mermaidProcessed = '1';
               job.target.replaceWith(wrap);
             }
-            if (wrap) wrap.dataset.mermaidSource = encodeMermaidSource(job.source);
+            if (wrap) wrap.dataset.mermaidSource = encodeMermaidSource(source);
 
             try {
               await mermaid.run({ nodes: [container] });
               container.dataset.mermaidDone = '1';
             } catch (err) {
-              console.error('Mermaid render failed', { err, source: job.source });
+              console.error('Mermaid render failed', { err, source });
               container.classList.add('mermaid-error');
-              container.textContent = job.source;
+              container.textContent = source;
             }
           }
         };
