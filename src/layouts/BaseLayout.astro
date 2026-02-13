@@ -418,6 +418,17 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           });
         };
 
+        const setupPostTables = () => {
+          const tables = Array.from(document.querySelectorAll('.post-prose table')) as HTMLTableElement[];
+          tables.forEach((table) => {
+            if (table.closest('.table-scroll')) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'table-scroll';
+            table.before(wrap);
+            wrap.appendChild(table);
+          });
+        };
+
         const setupBackToTop = () => {
           const btn = document.querySelector('[data-back-to-top]') as HTMLButtonElement | null;
           if (!btn) return;
@@ -521,6 +532,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           syncTopbar();
           syncSidebarActive();
           applyBulbUI();
+          setupPostTables();
           setupAdmonitions();
           setupBackToTop();
           await renderMermaid();
