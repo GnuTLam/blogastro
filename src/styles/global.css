@@ -1227,8 +1227,14 @@ body.search-open {
   }
 
   .topbar-actions {
+    min-width: 0;
+    gap: 10px;
     justify-self: end;
     margin-left: auto;
+  }
+
+  .search {
+    width: clamp(148px, 15vw, 220px);
   }
 
   .right-sidebar {
@@ -1278,7 +1284,7 @@ body.search-open {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 28px;
+    padding: 14px 22px;
     gap: 12px;
     flex-wrap: nowrap;
   }
@@ -1293,6 +1299,11 @@ body.search-open {
   }
 
   .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    min-width: 0;
     margin-left: auto;
   }
 
@@ -1301,7 +1312,7 @@ body.search-open {
   }
 
   .search {
-    width: clamp(120px, 22vw, 180px);
+    width: clamp(108px, 28vw, 164px);
     flex: 0 0 auto;
     min-width: 0;
   }
@@ -1320,7 +1331,7 @@ body.search-open {
 
   .branding {
     flex: 1 1 auto;
-    font-size: 1.05rem;
+    font-size: clamp(0.86rem, 2.1vw, 1.02rem);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
@@ -1390,8 +1401,8 @@ body.search-open {
   }
 
   .topbar {
-    padding: 14px 18px;
-    gap: 10px;
+    padding: 12px 14px;
+    gap: 8px;
     position: sticky;
     top: 0;
     display: flex;
@@ -1404,13 +1415,22 @@ body.search-open {
     display: contents;
   }
 
+  .sidebar-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
   /* Force action ordering on narrow screens: search, theme, then input (when shown). */
   .topbar-actions .search-toggle {
     order: 2;
+    width: 36px;
+    height: 36px;
   }
 
   .topbar-actions .theme-toggle {
     order: 1;
+    width: 36px;
+    height: 36px;
   }
 
   .topbar-actions .search-box {
@@ -1438,7 +1458,7 @@ body.search-open {
     left: 12px;
     right: 12px;
     top: 100%;
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .main {
