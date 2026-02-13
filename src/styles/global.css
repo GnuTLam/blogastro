@@ -23,6 +23,7 @@
   --page-pad-left: 28px;
   --right-rail-offset: 150px;
   --content-width: 860px;
+  --back-to-top-bottom: 32px;
   color-scheme: dark;
 }
 
@@ -1412,7 +1413,7 @@ body.search-open {
   position: fixed;
   /* Keep aligned with the desktop right rail so it does not look "off-grid". */
   right: calc(var(--right-rail-offset) - 6px);
-  bottom: 22px;
+  bottom: var(--back-to-top-bottom);
   width: 50px;
   height: 50px;
   display: grid;
@@ -1444,6 +1445,10 @@ body.search-open {
 
 /* Chirpy-like step-down: hide right rail first on medium viewports. */
 @media (max-width: 1200px) and (min-width: 961px) {
+  :root {
+    --back-to-top-bottom: 28px;
+  }
+
   .topbar-rail {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 12px;
@@ -1488,7 +1493,6 @@ body.search-open {
 
   .back-to-top {
     right: 28px;
-    bottom: 18px;
     width: 46px;
     height: 46px;
   }
@@ -1503,6 +1507,7 @@ body.search-open {
     --sidebar-profile-nav-gap: 48px;
     --sidebar-indent: 0px;
     --sidebar-avatar: 128px;
+    --back-to-top-bottom: 24px;
   }
 
   .layout {
@@ -1612,7 +1617,6 @@ body.search-open {
 
   .back-to-top {
     right: 16px;
-    bottom: 16px;
     width: 44px;
     height: 44px;
   }
@@ -1646,6 +1650,7 @@ body.search-open {
     --sidebar-gap: 22px;
     --sidebar-profile-nav-gap: 40px;
     --sidebar-avatar: 104px;
+    --back-to-top-bottom: 20px;
   }
 
   .topbar {
@@ -1715,7 +1720,6 @@ body.search-open {
 
   .back-to-top {
     right: 12px;
-    bottom: 12px;
     width: 40px;
     height: 40px;
   }
