@@ -1,0 +1,71 @@
+---
+title: "MDX Lab: Render Test"
+description: "Bai test tong hop de kiem tra pipeline MDX + Expressive Code + Mermaid + HTML blocks."
+date: 2026-02-13
+updated: 2026-02-13
+tags: ["mdx", "astro", "test"]
+category: "Guides"
+pinned: false
+---
+
+import MdxCallout from '../../components/MdxCallout.astro';
+
+export const sample = ['alpha', 'beta', 'gamma'];
+
+# MDX Lab
+
+<MdxCallout title="Component Import" tone="info">
+  BLock nay duoc render tu Astro component trong file <code>.mdx</code>.
+</MdxCallout>
+
+## JSX expression
+
+Tong so phan tu trong <code>sample</code>: **{sample.length}**
+
+## JavaScript code block
+
+```ts
+const total = [1, 2, 3, 4].reduce((acc, n) => acc + n, 0);
+console.log('total:', total);
+```
+
+## Mermaid flowchart
+
+```mermaid
+flowchart LR
+  Input[Markdown/MDX] --> Parser[Astro Content]
+  Parser --> Render[Post Page]
+  Render --> UI[Browser]
+```
+
+## Table
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| MDX import component | OK | Astro component import |
+| Mermaid render | OK | runtime conversion |
+| Task list | OK | gfm enabled |
+
+## Task list
+
+- [x] code block
+- [x] mermaid
+- [x] table
+- [ ] image optimization check
+
+## Details block
+
+<details>
+  <summary>Click to expand</summary>
+  <p>Day la noi dung chi hien thi khi mo details.</p>
+</details>
+
+## Raw HTML block
+
+<div style="padding: 10px; border: 1px dashed var(--border-light);">
+  Raw HTML trong MDX dang render binh thuong.
+</div>
+
+<MdxCallout title="Validation" tone="ok">
+  Neu ban thay du cac muc tren, pipeline MDX hoat dong on dinh.
+</MdxCallout>
