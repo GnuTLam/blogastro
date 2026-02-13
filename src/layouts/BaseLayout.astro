@@ -280,11 +280,11 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             if (pre) toProcess.add(pre as HTMLElement);
           });
           failedMermaidBlocks.forEach((node) => toProcess.add(node));
-          const jobs: Array<{ target: HTMLElement; text: string }> = [];
+          const jobs: Array<{ target: HTMLElement; candidates: string[] }> = [];
           toProcess.forEach((pre) => {
             if (pre.matches('.mermaid.mermaid-error')) {
               const retryText = normalizeMermaidSource(pre.textContent ?? '');
-              if (retryText) jobs.push({ target: pre, text: retryText });
+              if (retryText) jobs.push({ target: pre, candidates: [retryText] });
               return;
             }
             const expressiveRoot = pre.closest('.expressive-code') as HTMLElement | null;
@@ -301,25 +301,33 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
                   .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
                   .join('\n')
               : '';
-            const raw = decodedFromAttr || decodedFromLines || code?.textContent || pre.textContent || '';
-            const text = normalizeMermaidSource(raw);
-            if (!text) return;
+            const decodedFromCode = code?.textContent || '';
+            const decodedFromPre = pre.textContent || '';
+            const candidateSet = new Set<string>();
+            [decodedFromAttr, decodedFromLines, decodedFromCode, decodedFromPre]
+              .map((raw) => normalizeMermaidSource(raw))
+              .filter(Boolean)
+              .forEach((src) => {
+                candidateSet.add(src);
+                candidateSet.add(
+                  normalizeMermaidSource(src.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&'))
+                );
+                candidateSet.add(
+                  normalizeMermaidSource(src.replace(/[\u200B-\u200D\uFEFF]/g, ''))
+                );
+              });
 
-            jobs.push({ target: replaceTarget, text });
+            const candidates = Array.from(candidateSet).filter(Boolean);
+            if (!candidates.length) return;
+
+            jobs.push({ target: replaceTarget, candidates });
           });
 
           let renderIndex = 0;
           for (const job of jobs) {
-            const candidates = [
-              job.text,
-              normalizeMermaidSource(job.text),
-              normalizeMermaidSource(
-                job.text.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&')
-              ),
-            ];
             let validSource = '';
             let lastErr: unknown = null;
-            for (const src of candidates) {
+            for (const src of job.candidates) {
               if (!src) continue;
               try {
                 await mermaid.parse(src);
