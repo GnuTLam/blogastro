@@ -288,8 +288,16 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             const replaceTarget = expressiveRoot ?? pre;
             if (replaceTarget.dataset.mermaidProcessed === '1') return;
 
-            // Use visual code content as source of truth to avoid copy-button encoding quirks.
-            const source = normalizeMermaidSource(pre.textContent ?? '');
+            const expressiveCopyBtn = expressiveRoot?.querySelector('.copy button') as HTMLButtonElement | null;
+            const fromCopyAttr = expressiveCopyBtn?.getAttribute('data-code') ?? '';
+            const fromCopy = fromCopyAttr ? fromCopyAttr.replace(/\u007f/g, '\n') : '';
+            const fromLines = expressiveRoot
+              ? Array.from(expressiveRoot.querySelectorAll('.ec-line .code'))
+                  .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
+                  .join('\n')
+              : '';
+            const fromPre = pre.textContent ?? '';
+            const source = normalizeMermaidSource(fromCopy || fromLines || fromPre);
             if (!source) return;
             jobs.push({ target: replaceTarget, source });
           });
