@@ -258,6 +258,14 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
               .replace(/[\u200B-\u200D\uFEFF]/g, '')
               .replace(/\r\n?/g, '\n')
               .trim();
+          const encodeMermaidSource = (value: string) => encodeURIComponent(value);
+          const decodeMermaidSource = (value: string) => {
+            try {
+              return decodeURIComponent(value);
+            } catch {
+              return value;
+            }
+          };
 
           const mermaidPres = Array.from(
             document.querySelectorAll(
@@ -310,17 +318,53 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
           for (const job of jobs) {
             let container: HTMLElement;
+            let wrap: HTMLElement | null = null;
             if (job.isRetry && job.target.matches('.mermaid')) {
               container = job.target;
               container.classList.remove('mermaid-error');
               container.textContent = job.source;
+              wrap = container.closest('.mermaid-wrap');
             } else {
+              wrap = document.createElement('div');
+              wrap.className = 'mermaid-wrap';
+
+              const toolbar = document.createElement('div');
+              toolbar.className = 'mermaid-toolbar';
+
+              const copyBtn = document.createElement('button');
+              copyBtn.type = 'button';
+              copyBtn.className = 'code-copy-btn mermaid-copy-btn';
+              copyBtn.setAttribute('aria-label', 'Copy mermaid source');
+              copyBtn.textContent = 'Copy';
+              copyBtn.addEventListener('click', async () => {
+                const encoded = wrap?.dataset.mermaidSource ?? '';
+                const text = decodeMermaidSource(encoded).trim();
+                if (!text) return;
+                try {
+                  await navigator.clipboard.writeText(text);
+                  copyBtn.textContent = 'Copied';
+                  window.setTimeout(() => {
+                    copyBtn.textContent = 'Copy';
+                  }, 1200);
+                } catch (err) {
+                  console.error('Mermaid copy failed', err);
+                  copyBtn.textContent = 'Failed';
+                  window.setTimeout(() => {
+                    copyBtn.textContent = 'Copy';
+                  }, 1200);
+                }
+              });
+              toolbar.appendChild(copyBtn);
+
               container = document.createElement('div');
               container.className = 'mermaid';
               container.textContent = job.source;
+              wrap.appendChild(toolbar);
+              wrap.appendChild(container);
               job.target.dataset.mermaidProcessed = '1';
-              job.target.replaceWith(container);
+              job.target.replaceWith(wrap);
             }
+            if (wrap) wrap.dataset.mermaidSource = encodeMermaidSource(job.source);
 
             try {
               await mermaid.run({ nodes: [container] });
