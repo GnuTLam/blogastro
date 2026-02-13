@@ -42,7 +42,7 @@ const olderPost = currentIndex >= 0 && currentIndex < sortedPosts.length - 1 ? s
       <span>{readingMinutes} min read</span>
       <span>{wordCount.toLocaleString('en-US')} words</span>
     </div>
-    <p class="post-meta">{post.data.description}</p>
+    <p class="post-description">{post.data.description}</p>
 
     <Content />
 
