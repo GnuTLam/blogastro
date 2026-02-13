@@ -253,7 +253,6 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           if (!mermaidPres.length && !classicCodes.length) return;
 
           const mermaid = await ensureMermaid();
-          const nodes: HTMLElement[] = [];
 
           const toProcess = new Set<HTMLElement>();
           mermaidPres.forEach((pre) => toProcess.add(pre));
@@ -261,27 +260,45 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             const pre = code.closest('pre');
             if (pre) toProcess.add(pre as HTMLElement);
           });
-
+          const jobs: Array<{ target: HTMLElement; text: string }> = [];
           toProcess.forEach((pre) => {
-            if (pre.dataset.mermaidProcessed === '1') return;
+            const expressiveRoot = pre.closest('.expressive-code') as HTMLElement | null;
+            const replaceTarget = expressiveRoot ?? pre;
+            if (replaceTarget.dataset.mermaidProcessed === '1') return;
+
             const code = pre.querySelector('code');
-            if (!pre) return;
-            const text = (code?.textContent ?? pre.textContent ?? '').trim();
+            const expressiveCopyBtn = expressiveRoot?.querySelector('.copy button') as HTMLButtonElement | null;
+            const encoded = expressiveCopyBtn?.getAttribute('data-code');
+            const decodedFromAttr = encoded ? encoded.replace(/\u007f/g, '\n') : '';
+            const decodedFromLines = expressiveRoot
+              ? Array.from(expressiveRoot.querySelectorAll('.ec-line .code'))
+                  .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
+                  .join('\n')
+              : '';
+            const raw = decodedFromAttr || decodedFromLines || code?.textContent || pre.textContent || '';
+            const text = raw
+              .replace(/\u007f/g, '\n')
+              .replace(/\r\n?/g, '\n')
+              .trim();
             if (!text) return;
 
-            const container = document.createElement('div');
-            container.className = 'mermaid';
-            container.textContent = text;
-            pre.dataset.mermaidProcessed = '1';
-            pre.replaceWith(container);
-            nodes.push(container);
+            jobs.push({ target: replaceTarget, text });
           });
 
-          if (!nodes.length) return;
-          try {
-            await mermaid.run({ nodes });
-          } catch (err) {
-            console.error('Mermaid render failed', err);
+          for (const job of jobs) {
+            const container = document.createElement('div');
+            container.className = 'mermaid';
+            container.textContent = job.text;
+            job.target.dataset.mermaidProcessed = '1';
+            job.target.replaceWith(container);
+
+            try {
+              await mermaid.run({ nodes: [container] });
+            } catch (err) {
+              console.error('Mermaid render failed', err);
+              container.classList.add('mermaid-error');
+              container.textContent = job.text;
+            }
           }
         };
 
