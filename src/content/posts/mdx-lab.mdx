@@ -38,6 +38,17 @@ flowchart LR
   Render --> UI[Browser]
 ```
 
+## Mermaid sequence
+
+```mermaid
+sequenceDiagram
+  autonumber
+  User->>Browser: Open /posts/mdx-lab
+  Browser->>Astro: Request page
+  Astro-->>Browser: HTML + CSS + JS
+  Browser->>User: Rendered content
+```
+
 ## Table
 
 | Feature | Status | Notes |
@@ -46,6 +57,14 @@ flowchart LR
 | Mermaid render | OK | runtime conversion |
 | Task list | OK | gfm enabled |
 
+## Table (alignment + long text)
+
+| Key | Type | Value | Description |
+|:--|:--:|--:|--|
+| alpha | string | 1 | Left align key, center align type, right align value. |
+| beta | number | 2048 | Long text cell for overflow wrapping and responsive behavior. |
+| gamma | boolean | 0 | Test with short content. |
+
 ## Task list
 
 - [x] code block
@@ -53,12 +72,78 @@ flowchart LR
 - [x] table
 - [ ] image optimization check
 
+## Ordered + nested list
+
+1. First level
+   1. Nested ordered item
+   2. Another nested ordered item
+2. Second level
+   - Nested bullet A
+   - Nested bullet B
+
+## Admonitions via blockquote syntax
+
+> [!NOTE]
+> Đây là NOTE block để test phần chuyển đổi admonition.
+
+> [!TIP]
+> Đây là TIP block.
+
+> [!IMPORTANT]
+> Đây là IMPORTANT block.
+
+> [!WARNING]
+> Đây là WARNING block.
+
+> [!CAUTION]
+> Đây là CAUTION block.
+
+## Multiple code block languages
+
+```bash
+npm run dev
+npm run build
+```
+
+```json
+{
+  "name": "mdx-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  }
+}
+```
+
+```diff
+- const mode = "old";
++ const mode = "new";
+  console.log(mode);
+```
+
+## Inline formatting
+
+Use `inline code`, **bold**, *italic*, ~~strikethrough~~, and ==highlight== in one sentence.
+Also test keyboard marks: Press <kbd>Ctrl</kbd> + <kbd>K</kbd>.
+
 ## Details block
 
 <details>
   <summary>Click to expand</summary>
   <p>Day la noi dung chi hien thi khi mo details.</p>
 </details>
+
+## Image + caption style check
+
+![Sample cover](/covers/cover.jpg)
+
+## Footnote (GFM)
+
+Đây là một câu có chú thích.[^note1]
+
+[^note1]: Nội dung footnote để test render cuối bài.
 
 ## Raw HTML block
 
