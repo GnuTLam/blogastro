@@ -222,6 +222,48 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           btn.setAttribute('aria-label', isOn ? 'Lights on' : 'Lights off');
         };
 
+        const bindIconCopyButton = (btn, getText, label = 'Copy code') => {
+          const setState = (state) => {
+            btn.replaceChildren();
+            const icon = document.createElement('i');
+            icon.setAttribute('aria-hidden', 'true');
+            if (state === 'copied') {
+              icon.className = 'fa-solid fa-check';
+              btn.classList.add('is-copied');
+              btn.setAttribute('aria-label', 'Copied');
+              btn.title = 'Copied';
+            } else {
+              icon.className = 'fa-regular fa-copy';
+              btn.classList.remove('is-copied');
+              btn.setAttribute('aria-label', label);
+              btn.title = label;
+            }
+            btn.appendChild(icon);
+          };
+
+          if (btn.dataset.iconBound === '1') return;
+          btn.dataset.iconBound = '1';
+          btn.classList.add('code-copy-btn', 'copy-icon-btn');
+          setState('idle');
+
+          btn.addEventListener('click', async (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const text = (getText?.() ?? '').trimEnd();
+            if (!text) return;
+            try {
+              await navigator.clipboard.writeText(text);
+              setState('copied');
+              window.setTimeout(() => {
+                setState('idle');
+              }, 1200);
+            } catch (err) {
+              console.error('Copy failed', err);
+              setState('idle');
+            }
+          }, true);
+        };
+
         let mermaidReady: Promise<any> | null = null;
         const ensureMermaid = async () => {
           if (!mermaidReady) {
@@ -352,27 +394,11 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
               const copyBtn = document.createElement('button');
               copyBtn.type = 'button';
-              copyBtn.className = 'code-copy-btn mermaid-copy-btn';
-              copyBtn.setAttribute('aria-label', 'Copy mermaid source');
-              copyBtn.textContent = 'Copy';
-              copyBtn.addEventListener('click', async () => {
+              copyBtn.className = 'code-copy-btn copy-icon-btn mermaid-copy-btn';
+              bindIconCopyButton(copyBtn, () => {
                 const encoded = wrap?.dataset.mermaidSource ?? '';
-                const text = decodeMermaidSource(encoded).trim();
-                if (!text) return;
-                try {
-                  await navigator.clipboard.writeText(text);
-                  copyBtn.textContent = 'Copied';
-                  window.setTimeout(() => {
-                    copyBtn.textContent = 'Copy';
-                  }, 1200);
-                } catch (err) {
-                  console.error('Mermaid copy failed', err);
-                  copyBtn.textContent = 'Failed';
-                  window.setTimeout(() => {
-                    copyBtn.textContent = 'Copy';
-                  }, 1200);
-                }
-              });
+                return decodeMermaidSource(encoded).trim();
+              }, 'Copy mermaid source');
               toolbar.appendChild(copyBtn);
 
               container = document.createElement('div');
@@ -397,6 +423,14 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
         };
 
         const setupCodeCopy = () => {
+          const expressiveButtons = Array.from(
+            document.querySelectorAll('.expressive-code .copy button')
+          ) as HTMLButtonElement[];
+          expressiveButtons.forEach((btn) => {
+            btn.classList.add('expressive-copy-btn');
+            bindIconCopyButton(btn, () => (btn.getAttribute('data-code') ?? '').replace(/\u007f/g, '\n'));
+          });
+
           const blocks = Array.from(document.querySelectorAll('pre, pre.astro-code')) as HTMLElement[];
           blocks.forEach((pre) => {
             if (pre.dataset.copyBound === '1') return;
@@ -443,31 +477,15 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             if (!btn) {
               btn = document.createElement('button');
               btn.type = 'button';
-              btn.className = 'code-copy-btn';
-              btn.setAttribute('aria-label', 'Copy code');
-              btn.textContent = 'Copy';
+              btn.className = 'code-copy-btn copy-icon-btn';
               top.appendChild(btn);
             }
 
             if (btn.dataset.copyBound !== '1') {
               btn.dataset.copyBound = '1';
-              btn.addEventListener('click', async () => {
+              bindIconCopyButton(btn, () => {
                 const code = pre.querySelector('code');
-                const text = (code?.textContent ?? pre.textContent ?? '').trimEnd();
-                if (!text) return;
-                try {
-                  await navigator.clipboard.writeText(text);
-                  btn.textContent = 'Copied';
-                  window.setTimeout(() => {
-                    btn.textContent = 'Copy';
-                  }, 1200);
-                } catch (err) {
-                  console.error('Copy failed', err);
-                  btn.textContent = 'Failed';
-                  window.setTimeout(() => {
-                    btn.textContent = 'Copy';
-                  }, 1200);
-                }
+                return code?.textContent ?? pre.textContent ?? '';
               });
             }
 
