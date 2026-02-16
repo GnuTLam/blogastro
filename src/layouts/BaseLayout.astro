@@ -625,6 +625,48 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           });
         };
 
+        const setupPostImages = () => {
+          const images = Array.from(document.querySelectorAll('.post-prose img')) as HTMLImageElement[];
+          images.forEach((img) => {
+            if (img.dataset.captionBound === '1') return;
+            if (img.closest('figure')) {
+              img.dataset.captionBound = '1';
+              return;
+            }
+
+            const caption = (img.getAttribute('alt') || '').trim();
+
+            const parent = img.parentElement;
+            const parentIsSingleImageParagraph = Boolean(
+              parent &&
+                parent.tagName === 'P' &&
+                parent.firstElementChild === img &&
+                parent.childElementCount === 1 &&
+                (parent.textContent ?? '').trim() === ''
+            );
+
+            if (!caption) {
+              if (parentIsSingleImageParagraph && parent) parent.classList.add('image-only');
+              img.dataset.captionBound = '1';
+              return;
+            }
+
+            const figure = document.createElement('figure');
+            figure.className = 'post-image';
+            const figcaption = document.createElement('figcaption');
+            figcaption.textContent = caption;
+
+            if (parentIsSingleImageParagraph && parent) {
+              parent.replaceWith(figure);
+            } else {
+              img.before(figure);
+            }
+            figure.appendChild(img);
+            figure.appendChild(figcaption);
+            img.dataset.captionBound = '1';
+          });
+        };
+
         const setupBackToTop = () => {
           const btn = document.querySelector('[data-back-to-top]') as HTMLButtonElement | null;
           if (!btn) return;
@@ -729,6 +771,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           syncSidebarActive();
           applyBulbUI();
           setupPostTables();
+          setupPostImages();
           setupAdmonitions();
           setupBackToTop();
           try {

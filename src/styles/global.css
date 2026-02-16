@@ -896,6 +896,32 @@ body.search-open {
   box-shadow: inset 0 0 0 1px var(--border-light), 2px 2px 0 0 #00000070;
 }
 
+.post-prose p.image-only {
+  margin: 1rem 0;
+}
+
+.post-prose p.image-only > img {
+  margin: 0 auto;
+}
+
+.post-prose figure.post-image {
+  margin: 1rem auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+.post-prose figure.post-image > img {
+  margin: 0;
+}
+
+.post-prose figure.post-image > figcaption {
+  margin-top: 0.42rem;
+  text-align: center;
+  color: color-mix(in srgb, var(--muted) 88%, var(--fg) 12%);
+  font-size: 0.9rem;
+  line-height: 1.42;
+}
+
 .post-prose iframe {
   width: min(100%, 100%);
   max-width: 100%;
@@ -975,16 +1001,75 @@ body.search-open {
 }
 
 .post-prose details {
-  margin: 0.95rem 0;
-  padding: 0.6rem 0.8rem;
-  border: 2px solid var(--border-light);
-  background: color-mix(in srgb, var(--bg-panel) 75%, #0f1f34 25%);
+  margin: 1rem 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--bg-panel) 78%, #10243b 22%);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent-2) 60%, var(--border-light) 40%);
+  overflow: hidden;
 }
 
 .post-prose summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.58rem 0.8rem;
   cursor: pointer;
   color: var(--accent-2);
   font-weight: 700;
+  line-height: 1.35;
+}
+
+.post-prose summary::-webkit-details-marker {
+  display: none;
+}
+
+.post-prose details > summary::before {
+  content: '▸';
+  color: color-mix(in srgb, var(--accent-2) 76%, #ffffff 24%);
+  font-size: 0.8rem;
+  line-height: 1;
+  transform-origin: center;
+  transition: transform 130ms ease-out;
+}
+
+.post-prose details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.post-prose details > summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 62%, #ffffff 38%);
+  outline-offset: -2px;
+}
+
+.post-prose details[open] > summary {
+  margin-bottom: 0.18rem;
+}
+
+.post-prose details > :not(summary) {
+  padding-left: 0.8rem;
+  padding-right: 0.8rem;
+  padding-bottom: 0.74rem;
+}
+
+.post-prose details > :not(summary):first-of-type {
+  margin-top: 0;
+}
+
+.post-prose details > :not(summary):last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .post-prose summary {
+    padding: 0.55rem 0.68rem;
+  }
+
+  .post-prose details > :not(summary) {
+    padding-left: 0.68rem;
+    padding-right: 0.68rem;
+    padding-bottom: 0.66rem;
+  }
 }
 
 .post-prose mark {
