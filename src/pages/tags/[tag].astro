@@ -27,7 +27,13 @@ const fmt = new Intl.DateTimeFormat('en-US', {
 ---
 <BaseLayout title={`Tag #${tagName}`} description={`Posts tagged #${tagName}`}>
   <section class="category-posts-page">
-    <h1>Tag: #{tagName}</h1>
+    <h1>
+      Tag:
+      <span class="tag-inline">
+        <span class="tag-hash" aria-hidden="true">#</span>
+        <span class="tag-label">{tagName}</span>
+      </span>
+    </h1>
     {posts.length === 0 ? (
       <p class="cat-empty">No posts yet with this tag.</p>
     ) : (

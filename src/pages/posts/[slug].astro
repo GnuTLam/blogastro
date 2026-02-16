@@ -53,7 +53,10 @@ const olderPost = currentIndex >= 0 && currentIndex < sortedPosts.length - 1 ? s
     {post.data.tags?.length ? (
       <div class="tags">
         {post.data.tags.map((tag) => (
-          <a class="tag" href={`/tags/${tagSlugMap.get(tag)}/`}>#{tag}</a>
+          <a class="tag" href={`/tags/${tagSlugMap.get(tag)}/`}>
+            <span class="tag-hash" aria-hidden="true">#</span>
+            <span class="tag-label">{tag}</span>
+          </a>
         ))}
       </div>
     ) : null}

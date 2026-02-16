@@ -18,7 +18,9 @@ const tagSlugMap = buildUniqueSlugMap(tags.map(([tag]) => tag).sort((a, b) => a.
   <div class="tags">
     {tags.map(([tag, count]) => (
       <a class="tag" href={`/tags/${tagSlugMap.get(tag)}/`}>
-        #{tag} · {count}
+        <span class="tag-hash" aria-hidden="true">#</span>
+        <span class="tag-label">{tag}</span>
+        <span class="tag-count">· {count}</span>
       </a>
     ))}
   </div>

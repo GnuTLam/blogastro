@@ -624,15 +624,14 @@ body.search-open {
 }
 
 .right-sidebar-section {
-  padding: 0;
-  background: transparent;
-  border: 0;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--bg-panel) 88%, var(--bg) 12%);
+  border: 1px solid var(--border-light);
   border-radius: 0;
-  /* Lighter than post cards: no heavy shadow, just a thin frame. */
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .right-sidebar-section[hidden] {
@@ -762,51 +761,6 @@ body.search-open {
 
 .toc-item.toc-depth-2 a {
   padding-left: 29px;
-}
-
-:root[data-theme='light'] .right-sidebar-section {
-  padding: 12px 14px;
-  background: color-mix(in srgb, var(--bg-panel) 88%, var(--paper-0) 12%);
-  border: 1px solid var(--border-light);
-  gap: 10px;
-}
-
-:root[data-theme='light'] .right-sidebar-title {
-  color: var(--fg);
-  border-bottom-color: var(--border-light);
-}
-
-:root[data-theme='light'] .right-sidebar-list a {
-  color: var(--toc-link-color);
-  border-left-color: var(--toc-link-guide);
-}
-
-:root[data-theme='light'] .right-sidebar-list li + li a {
-  margin-top: 0;
-}
-
-:root[data-theme='light'] .rs-title {
-  color: var(--fg);
-}
-
-:root[data-theme='light'] .rs-date {
-  color: var(--muted);
-}
-
-:root[data-theme='light'] .toc-item a {
-  color: var(--toc-link-color);
-  border-left-color: var(--toc-link-guide);
-}
-
-:root[data-theme='light'] .toc-item a:hover {
-  color: var(--accent);
-  background: var(--toc-link-hover-bg);
-}
-
-:root[data-theme='light'] .toc-item a.active {
-  color: var(--toc-link-active-color);
-  border-left-color: var(--toc-link-active-border);
-  background: var(--toc-link-active-bg);
 }
 
 .grid-posts {
@@ -1069,11 +1023,11 @@ body.search-open {
 
 .post-prose :where(blockquote, aside).admonition {
   --admonition-accent: var(--accent);
-  --admonition-bg: color-mix(in srgb, var(--bg-panel) 86%, var(--paper-2) 14%);
-  --admonition-title: color-mix(in srgb, var(--fg) 88%, var(--muted) 12%);
+  --admonition-bg: color-mix(in srgb, var(--bg-panel) 78%, var(--surface-table-row-alt) 22%);
+  --admonition-title: color-mix(in srgb, var(--fg) 94%, var(--muted) 6%);
   padding: 0.72rem 0.9rem;
   background: var(--admonition-bg);
-  box-shadow: inset 4px 0 0 var(--admonition-accent);
+  box-shadow: inset 5px 0 0 var(--admonition-accent);
 }
 
 .post-prose .admonition-title {
@@ -1088,33 +1042,64 @@ body.search-open {
 }
 
 .post-prose .admonition-note {
-  --admonition-accent: #8e7a64;
-  --admonition-bg: color-mix(in srgb, var(--bg-panel) 88%, var(--paper-3) 12%);
-  --admonition-title: #463c33;
+  --admonition-accent: #6ab7ff;
+  --admonition-bg: color-mix(in srgb, var(--bg-panel) 75%, #12395f 25%);
+  --admonition-title: #cde7ff;
 }
 
 .post-prose .admonition-tip {
-  --admonition-accent: #7f6e5c;
-  --admonition-bg: color-mix(in srgb, var(--bg-panel) 88%, #d8ccbf 12%);
-  --admonition-title: #3f362e;
+  --admonition-accent: #57d28f;
+  --admonition-bg: color-mix(in srgb, var(--bg-panel) 75%, #123f2d 25%);
+  --admonition-title: #cef4de;
 }
 
 .post-prose .admonition-important {
-  --admonition-accent: #8b7864;
-  --admonition-bg: color-mix(in srgb, var(--bg-panel) 88%, #d6c9bb 12%);
-  --admonition-title: #42382f;
+  --admonition-accent: #b48cff;
+  --admonition-bg: color-mix(in srgb, var(--bg-panel) 75%, #322247 25%);
+  --admonition-title: #eadbff;
 }
 
 .post-prose .admonition-warning {
-  --admonition-accent: #9b7f60;
-  --admonition-bg: color-mix(in srgb, var(--bg-panel) 87%, #ddcdbd 13%);
-  --admonition-title: #4a3d31;
+  --admonition-accent: #e4ad5d;
+  --admonition-bg: color-mix(in srgb, var(--bg-panel) 74%, #4a3418 26%);
+  --admonition-title: #ffebce;
 }
 
 .post-prose .admonition-caution {
-  --admonition-accent: #9b6b5e;
-  --admonition-bg: color-mix(in srgb, var(--bg-panel) 87%, #dcc8bc 13%);
-  --admonition-title: #4a362f;
+  --admonition-accent: #de7b7b;
+  --admonition-bg: color-mix(in srgb, var(--bg-panel) 74%, #4a2128 26%);
+  --admonition-title: #ffd9d9;
+}
+
+/* Light theme: increase contrast between admonition tones (match dark-mode clarity). */
+:root[data-theme='light'] .post-prose .admonition-note {
+  --admonition-accent: #7d6243;
+  --admonition-bg: #e8dbc9;
+  --admonition-title: #3e2f20;
+}
+
+:root[data-theme='light'] .post-prose .admonition-tip {
+  --admonition-accent: #4f7c5e;
+  --admonition-bg: #dcebdd;
+  --admonition-title: #274631;
+}
+
+:root[data-theme='light'] .post-prose .admonition-important {
+  --admonition-accent: #7b6294;
+  --admonition-bg: #e4dbef;
+  --admonition-title: #3e2f4d;
+}
+
+:root[data-theme='light'] .post-prose .admonition-warning {
+  --admonition-accent: #a46f32;
+  --admonition-bg: #f0dfc2;
+  --admonition-title: #533512;
+}
+
+:root[data-theme='light'] .post-prose .admonition-caution {
+  --admonition-accent: #a35a5a;
+  --admonition-bg: #ebd3d0;
+  --admonition-title: #522f2f;
 }
 
 .post-prose aside.admonition .mdx-callout-body > :first-child {
@@ -1631,6 +1616,10 @@ body.search-open {
   justify-content: center;
 }
 
+.tags {
+  align-items: center;
+}
+
 .tag,
 .category {
   padding: 6px 10px;
@@ -1639,6 +1628,37 @@ body.search-open {
   color: var(--muted);
   background: var(--bg-panel);
   box-shadow: inset 0 0 0 2px var(--border-light), 2px 2px 0 0 var(--shadow-hard);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none !important;
+  text-underline-offset: 0;
+}
+
+.tag-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08em;
+  white-space: nowrap;
+}
+
+.tag-hash,
+.tag-label {
+  display: inline-block;
+  line-height: 1;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+.tag-hash {
+  position: relative;
+  top: 0.06em;
 }
 
 .categories-page,
@@ -1695,7 +1715,7 @@ body.search-open {
 
 .cat-group-meta {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: calc(0.92rem + 2px);
   margin-left: 8px;
 }
 
@@ -1751,7 +1771,7 @@ body.search-open {
 
 .cat-sub-count {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: calc(0.92rem + 2px);
   flex: 0 0 auto;
 }
 
