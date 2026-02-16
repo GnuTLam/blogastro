@@ -100,9 +100,42 @@ sequenceDiagram
 
 ## Multiple code block languages
 
-```bash
-npm run dev
-npm run build
+```python
+import threading, itertools
+spam = []
+results = []
+class TriggeredThread(threading.Thread):
+   def __init__(self, sequence=None, *args, **kwargs):
+       self.sequence = sequence
+       self.lock = threading.Condition()
+       self.event = threading.Event()
+       super().__init__(*args, **kwargs)
+   def __enter__(self):
+       with self.lock:
+           while not self.event.is_set():
+               self.lock.wait()
+           self.event.clear()
+   def __exit__(self, *args):
+       with self.lock:
+           if self.sequence:
+               next(self.sequence).trigger()
+   def trigger(self):
+       with self.lock:
+           self.event.set()
+           self.lock.notify()
+def set_spam():
+   thread = threading.current_thread()
+   with thread:
+       spam[:] = [thread.name]
+   with thread:
+       results.append(spam == [thread.name])
+threads = [TriggeredThread(name=n, target=set_spam) for n in ['A','B','C']]
+seq = itertools.cycle(threads[1:] + threads[:1])
+for t in threads: t.sequence = seq
+[t.start() for t in threads]
+threads[0].trigger()
+[t.join() for t in threads]
+print(results) # [False, False, True] indicates a race
 ```
 
 ```json
@@ -113,10 +146,17 @@ npm run build
   "scripts": {
     "dev": "astro dev",
     "build": "astro build"
+    "dev": "astro dev",
+    "build": "astro build"
   }
 }
 ```
 
+```diff
+- const mode = "old";
++ const mode = "new";
+  console.log(mode);
+```
 ```diff
 - const mode = "old";
 + const mode = "new";

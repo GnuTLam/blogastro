@@ -223,27 +223,56 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
         };
 
         const bindIconCopyButton = (btn, getText, label = 'Copy code') => {
+          const makeIcon = (state) => {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+
+            if (state === 'copied') {
+              const path = document.createElementNS(ns, 'path');
+              path.setAttribute('d', 'M20 6 9 17l-5-5');
+              svg.appendChild(path);
+            } else {
+              const rect = document.createElementNS(ns, 'rect');
+              rect.setAttribute('x', '9');
+              rect.setAttribute('y', '9');
+              rect.setAttribute('width', '13');
+              rect.setAttribute('height', '13');
+              rect.setAttribute('rx', '2');
+              rect.setAttribute('ry', '2');
+              const path = document.createElementNS(ns, 'path');
+              path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+              svg.append(rect, path);
+            }
+            return svg;
+          };
+
           const setState = (state) => {
             btn.replaceChildren();
-            const icon = document.createElement('i');
-            icon.setAttribute('aria-hidden', 'true');
             if (state === 'copied') {
-              icon.className = 'fa-solid fa-check';
               btn.classList.add('is-copied');
               btn.setAttribute('aria-label', 'Copied');
               btn.title = 'Copied';
             } else {
-              icon.className = 'fa-regular fa-copy';
               btn.classList.remove('is-copied');
               btn.setAttribute('aria-label', label);
               btn.title = label;
             }
-            btn.appendChild(icon);
+            btn.appendChild(makeIcon(state));
           };
 
-          if (btn.dataset.iconBound === '1') return;
-          btn.dataset.iconBound = '1';
           btn.classList.add('code-copy-btn', 'copy-icon-btn');
+          if (btn.dataset.iconBound === '1') {
+            setState(btn.classList.contains('is-copied') ? 'copied' : 'idle');
+            return;
+          }
+          btn.dataset.iconBound = '1';
           setState('idle');
 
           btn.addEventListener('click', async (event) => {
@@ -262,6 +291,13 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
               setState('idle');
             }
           }, true);
+        };
+
+        const decodeHtmlEntities = (value: string) => {
+          if (!value || !value.includes('&')) return value;
+          const textarea = document.createElement('textarea');
+          textarea.innerHTML = value;
+          return textarea.value;
         };
 
         let mermaidReady: Promise<any> | null = null;
@@ -364,6 +400,33 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             jobs.push({ target: node, candidates: [source], isRetry: true });
           });
 
+          const ensureMermaidToolbar = (wrap: HTMLElement, container: HTMLElement) => {
+            let toolbar = wrap.querySelector('.mermaid-toolbar') as HTMLElement | null;
+            if (!toolbar) {
+              toolbar = document.createElement('div');
+              toolbar.className = 'code-block-top mermaid-toolbar';
+              wrap.insertBefore(toolbar, container);
+            } else {
+              toolbar.classList.add('code-block-top');
+            }
+
+            toolbar.querySelectorAll('.code-lang').forEach((node) => node.remove());
+
+            let copyBtn = toolbar.querySelector('button.code-copy-btn') as HTMLButtonElement | null;
+            if (!copyBtn) {
+              copyBtn = document.createElement('button');
+              toolbar.appendChild(copyBtn);
+            }
+            copyBtn.type = 'button';
+            copyBtn.className = 'code-copy-btn copy-icon-btn mermaid-copy-btn';
+            if (copyBtn.dataset.iconBound !== '1') {
+              bindIconCopyButton(copyBtn, () => {
+                const encoded = wrap.dataset.mermaidSource ?? '';
+                return decodeMermaidSource(encoded).trim();
+              }, 'Copy mermaid source');
+            }
+          };
+
           for (const job of jobs) {
             let source = '';
             for (const candidate of job.candidates) {
@@ -389,27 +452,17 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
               wrap = document.createElement('div');
               wrap.className = 'mermaid-wrap';
 
-              const toolbar = document.createElement('div');
-              toolbar.className = 'mermaid-toolbar';
-
-              const copyBtn = document.createElement('button');
-              copyBtn.type = 'button';
-              copyBtn.className = 'code-copy-btn copy-icon-btn mermaid-copy-btn';
-              bindIconCopyButton(copyBtn, () => {
-                const encoded = wrap?.dataset.mermaidSource ?? '';
-                return decodeMermaidSource(encoded).trim();
-              }, 'Copy mermaid source');
-              toolbar.appendChild(copyBtn);
-
               container = document.createElement('div');
               container.className = 'mermaid';
               container.textContent = source;
-              wrap.appendChild(toolbar);
               wrap.appendChild(container);
               job.target.dataset.mermaidProcessed = '1';
               job.target.replaceWith(wrap);
             }
-            if (wrap) wrap.dataset.mermaidSource = encodeMermaidSource(source);
+            if (wrap) {
+              wrap.dataset.mermaidSource = encodeMermaidSource(source);
+              ensureMermaidToolbar(wrap, container);
+            }
 
             try {
               await mermaid.run({ nodes: [container] });
@@ -427,8 +480,42 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             document.querySelectorAll('.expressive-code .copy button')
           ) as HTMLButtonElement[];
           expressiveButtons.forEach((btn) => {
-            btn.classList.add('expressive-copy-btn');
-            bindIconCopyButton(btn, () => (btn.getAttribute('data-code') ?? '').replace(/\u007f/g, '\n'));
+            btn.type = 'button';
+            btn.className = 'code-copy-btn copy-icon-btn mermaid-copy-btn';
+            btn.removeAttribute('data-copied');
+            const rawDataCode = btn.getAttribute('data-code') ?? '';
+            const frame = btn.closest('.frame') as HTMLElement | null;
+            const header = frame?.querySelector('.header') as HTMLElement | null;
+            const pre = frame?.querySelector('pre') as HTMLElement | null;
+            const copyWrap = btn.closest('.copy') as HTMLElement | null;
+            const dataLang = pre?.getAttribute('data-language') ?? '';
+            const classLang = pre?.className.match(/\blanguage-([a-z0-9_+-]+)/i)?.[1] ?? '';
+            const language = (dataLang || classLang || 'text').toUpperCase();
+            if (header && !header.querySelector('.code-lang')) {
+              const lang = document.createElement('span');
+              lang.className = 'code-lang';
+              lang.textContent = language;
+              header.prepend(lang);
+            }
+            if (header && copyWrap && copyWrap.parentElement !== header) {
+              header.appendChild(copyWrap);
+            }
+            if (copyWrap) copyWrap.classList.add('in-header-copy');
+            bindIconCopyButton(
+              btn,
+              () => {
+                const fromDataCode = decodeHtmlEntities(rawDataCode).replace(/\u007f/g, '\n');
+                if (fromDataCode.trim()) return fromDataCode;
+                if (frame) {
+                  const fromLines = Array.from(frame.querySelectorAll('.ec-line .code'))
+                    .map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '))
+                    .join('\n');
+                  if (fromLines.trim()) return fromLines;
+                }
+                return (pre?.textContent ?? '').replace(/\u00a0/g, ' ');
+              },
+              'Copy mermaid source'
+            );
           });
 
           const blocks = Array.from(document.querySelectorAll('pre, pre.astro-code')) as HTMLElement[];
@@ -477,7 +564,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
             if (!btn) {
               btn = document.createElement('button');
               btn.type = 'button';
-              btn.className = 'code-copy-btn copy-icon-btn';
+              btn.className = 'code-copy-btn copy-icon-btn mermaid-copy-btn';
               top.appendChild(btn);
             }
 
@@ -486,7 +573,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
               bindIconCopyButton(btn, () => {
                 const code = pre.querySelector('code');
                 return code?.textContent ?? pre.textContent ?? '';
-              });
+              }, 'Copy mermaid source');
             }
 
             pre.dataset.copyBound = '1';
@@ -644,7 +731,12 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           setupPostTables();
           setupAdmonitions();
           setupBackToTop();
-          await renderMermaid();
+          try {
+            await renderMermaid();
+          } catch (err) {
+            // Keep other post enhancements alive even if Mermaid fails on one swap.
+            console.error('renderMermaid failed', err);
+          }
           setupCodeCopy();
         };
 
