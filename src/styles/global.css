@@ -2203,6 +2203,13 @@ body.search-open {
   border: 0;
   box-shadow: none;
   padding-top: 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.post-prose .mermaid-wrap .mermaid > svg {
+  display: block;
+  margin-inline: auto;
 }
 
 /* Post content: remove borders across content elements */
