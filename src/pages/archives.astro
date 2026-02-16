@@ -13,7 +13,11 @@ const byYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
   return acc;
 }, {});
 const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
-const dateFmt = new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short' });
+const dateFmt = new Intl.DateTimeFormat('en-US', {
+  month: '2-digit',
+  day: '2-digit',
+  year: '2-digit',
+});
 ---
 <BaseLayout title="Archives" description="All posts by year">
   <section class="archives-page">

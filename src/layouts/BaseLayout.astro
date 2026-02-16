@@ -23,7 +23,11 @@ const recentlyUpdated = posts
   })
   .slice(0, 5);
 
-const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const fmt = new Intl.DateTimeFormat('en-US', {
+  month: '2-digit',
+  day: '2-digit',
+  year: '2-digit',
+});
 ---
 <!doctype html>
 <html lang="vi">
@@ -33,10 +37,18 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="topbar-breadcrumb" content={topbarCrumb} />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('ui:bulb') === 'on' ? 'light' : 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap"
       rel="stylesheet"
     />
     <ViewTransitions />
@@ -142,6 +154,12 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
                 ))}
               </ul>
             </section>
+            <section class="right-sidebar-section toc-sidebar-section" data-post-toc hidden>
+              <div class="right-sidebar-title">Content</div>
+              <nav class="toc-nav" aria-label="Table of contents">
+                <ol class="toc-list" data-post-toc-list></ol>
+              </nav>
+            </section>
           </aside>
         </div>
       </main>
@@ -154,6 +172,8 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
       <i class="fa-solid fa-arrow-up"></i>
     </button>
     <script>
+      import { setupPostToc } from '../scripts/blog/toc';
+
       if (typeof window !== 'undefined') {
         const getPathname = () => window.location.pathname || '/';
 
@@ -212,14 +232,17 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
         const applyBulbUI = () => {
           const btn = document.querySelector('.theme-toggle');
           const icon = document.querySelector('[data-theme-icon]');
+          const root = document.documentElement;
           if (!btn || !icon) return;
 
           const isOn = getBulb() === 'on';
-          // off: regular (outline). on: solid (filled).
+          root.dataset.theme = isOn ? 'light' : 'dark';
+          // off = dark theme, on = light theme.
           icon.classList.toggle('fa-regular', !isOn);
           icon.classList.toggle('fa-solid', isOn);
           btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-          btn.setAttribute('aria-label', isOn ? 'Lights on' : 'Lights off');
+          btn.setAttribute('aria-label', isOn ? 'Turn lights off (dark mode)' : 'Turn lights on (light mode)');
+          btn.title = isOn ? 'Light mode' : 'Dark mode';
         };
 
         const bindIconCopyButton = (btn, getText, label = 'Copy code') => {
@@ -772,6 +795,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
           applyBulbUI();
           setupPostTables();
           setupPostImages();
+          setupPostToc();
           setupAdmonitions();
           setupBackToTop();
           try {

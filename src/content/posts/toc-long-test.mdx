@@ -1,0 +1,142 @@
+---
+title: "TOC Long Scroll Test"
+description: "Long-form post to test TOC generation, sticky behavior, and active heading tracking."
+date: 2026-02-16
+updated: 2026-02-16
+tags: ["toc", "mdx", "layout", "test"]
+category: "Guides"
+pinned: false
+---
+
+# TOC Long Scroll Test
+
+This article is intentionally long and sectioned to validate TOC behavior across many scroll positions.
+
+## 1. Overview
+
+The goal is to verify three things:
+
+1. TOC is generated from headings.
+2. TOC stays visible while scrolling.
+3. Active item updates as each section enters the viewport.
+
+### 1.1 Expected behavior
+
+When you scroll down, the TOC item should move from section to section.
+
+### 1.2 Failure symptoms
+
+Typical failures include a static TOC, no active highlight, or broken anchor jumps.
+
+## 2. Layout Baseline
+
+This section helps test medium-length paragraphs and normal text wrapping.
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at dui eu erat varius faucibus. Proin semper, est eu dignissim pharetra, nunc libero fermentum nibh, vitae facilisis sapien justo in sapien.
+
+### 2.1 Main rail assumptions
+
+The main rail should be wider than the right sidebar and remain stable across breakpoints.
+
+### 2.2 Sidebar assumptions
+
+The right sidebar should not overlap main content and should have a clean visual rhythm.
+
+## 3. Heading Depth Mix
+
+This block intentionally includes multiple heading depths.
+
+### 3.1 H3 section A
+
+A short paragraph.
+
+### 3.2 H3 section B
+
+Another short paragraph with enough words to scroll smoothly through transitions.
+
+### 3.3 H3 section C
+
+Third section for active-state verification.
+
+## 4. Code Block Check
+
+```ts
+function trackHeading(id: string) {
+  console.log('active heading =>', id);
+}
+
+const sections = ['overview', 'layout', 'code', 'tables'];
+sections.forEach((s) => trackHeading(s));
+```
+
+### 4.1 Code notes
+
+Code blocks should not break TOC anchors or sticky tracking.
+
+## 5. Table Check
+
+| Item | Expected | Notes |
+| --- | --- | --- |
+| TOC render | Yes | Generated from h2/h3 |
+| Sticky panel | Yes | Remains visible while scrolling |
+| Active state | Yes | Changes by section |
+
+### 5.1 Table notes
+
+Wide table content should still allow the page to scroll without affecting TOC.
+
+## 6. Checklist Section
+
+- [x] Heading structure added
+- [x] Mixed content added
+- [x] Scroll length increased
+
+### 6.1 Checklist notes
+
+Task list styling should not interfere with anchor positioning.
+
+## 7. Quote and Details
+
+> This quote is included to ensure non-heading blocks do not confuse active section detection.
+
+<details>
+  <summary>Expand for extra content</summary>
+  <p>Hidden content helps validate that dynamic height changes do not break TOC behavior.</p>
+</details>
+
+### 7.1 Dynamic height note
+
+Open and close details while testing to verify active item stability.
+
+## 8. Long Text Section
+
+Curabitur quis sem ut enim suscipit volutpat. Nunc ut sem et neque consectetur dignissim. Morbi in convallis turpis. Integer tristique vestibulum ipsum, et hendrerit ipsum egestas non. Suspendisse potenti. Sed ut suscipit quam, ut luctus est. Cras posuere risus id tellus laoreet, et placerat nisl ultrices.
+
+Curabitur placerat aliquet diam, vitae aliquet ante feugiat nec. Vestibulum at vulputate magna. Integer luctus ligula id augue ullamcorper tempor. In pharetra lacus vitae orci gravida, non euismod massa convallis.
+
+### 8.1 Long text note
+
+This subheading should become active after scrolling through the paragraph block.
+
+## 9. Image Section
+
+![TOC visual test image](/covers/cover.jpg)
+
+### 9.1 Image note
+
+Image and caption rendering should not alter heading anchor behavior.
+
+## 10. Final Validation
+
+Use this final section to confirm the TOC can reach the bottom-most entry and still highlight correctly.
+
+### 10.1 Manual test steps
+
+1. Open this post.
+2. Click each TOC item.
+3. Scroll from top to bottom and verify active transitions.
+4. Resize viewport and repeat.
+
+### 10.2 Pass criteria
+
+If TOC remains visible, clickable, and accurately highlights current section, behavior is correct.

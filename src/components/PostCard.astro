@@ -3,7 +3,11 @@ import type { CollectionEntry } from 'astro:content';
 
 const { post } = Astro.props as { post: CollectionEntry<'posts'> };
 const { data } = post;
-const formatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const formatter = new Intl.DateTimeFormat('en-US', {
+  month: '2-digit',
+  day: '2-digit',
+  year: '2-digit',
+});
 const publishDate = formatter.format(data.date);
 const coverSrc =
   typeof data.cover === 'string' && data.cover.trim()
