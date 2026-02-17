@@ -6,7 +6,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://blog.warnov.com',
   srcDir: 'src',
   trailingSlash: 'ignore',
   integrations: [

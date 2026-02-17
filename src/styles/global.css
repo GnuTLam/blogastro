@@ -5,13 +5,6 @@
   --paper-2: #d9cfc7;
   --paper-3: #c9b59c;
 
-  /* Rough Seas palette */
-  --rough-seas-0: #eef3f8;
-  --rough-seas-1: #afc6e2;
-  --rough-seas-2: #8294b8;
-  --rough-seas-3: #3c58b0;
-  --rough-seas-4: #294a73;
-
   /* Dark theme defaults */
   --bg: #0b1624;
   --bg-panel: #14253a;
@@ -44,7 +37,6 @@
   --surface-code-hover: #163153;
   --table-head-divider: #a5c9f3;
   --accent-hover-bg: rgba(105, 176, 255, 0.08);
-  --sidebar-title-color: color-mix(in srgb, var(--muted) 86%, #ffffff 14%);
   --toc-link-guide: color-mix(in srgb, var(--border-light) 72%, transparent);
   --toc-link-color: color-mix(in srgb, var(--muted) 92%, #ffffff 8%);
   --toc-link-hover-bg: var(--accent-hover-bg);
@@ -88,7 +80,7 @@
   --surface-code: #2b261f;
   --surface-code-mix: #372f27;
   --surface-code-strong: #3f352b;
-  --surface-nav-active: #e7dfd6;
+  --surface-nav-active: #e2d4c5;
   --surface-badge: #e5dbd1;
   --surface-pinned-inner: #e6d4c5;
   --surface-table-head: #e7ddd3;
@@ -103,13 +95,12 @@
   --surface-cat-hover: #e0d5c9;
   --surface-code-hover: #4a3d31;
   --table-head-divider: #c5b7a7;
-  --accent-hover-bg: rgba(88, 79, 70, 0.08);
-  --sidebar-title-color: #3e3833;
+  --accent-hover-bg: rgba(88, 79, 70, 0.14);
   --toc-link-guide: #cdc1b6;
   --toc-link-color: #48423d;
-  --toc-link-hover-bg: rgba(88, 79, 70, 0.08);
+  --toc-link-hover-bg: rgba(88, 79, 70, 0.16);
   --toc-link-active-color: #2b2723;
-  --toc-link-active-bg: rgba(106, 95, 84, 0.12);
+  --toc-link-active-bg: rgba(106, 95, 84, 0.22);
   --toc-link-active-border: #7f7163;
   color-scheme: light;
 }
@@ -225,14 +216,20 @@ pre code {
   box-shadow: none !important;
 }
 
-:where(p, li, td, th, blockquote) > code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-  font-size: 0.92em;
-  padding: 0.1em 0.35em;
-  border: 1px solid var(--border-light);
-  background: color-mix(in srgb, var(--bg-panel) 75%, var(--surface-code) 25%);
+.post-prose :where(p, li, td, th, blockquote) > code {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.86em;
+  font-weight: 400;
+  line-height: 1.05;
+  padding: 0.02em 0.24em;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--bg-panel) 84%, var(--surface-kbd-mix) 16%);
+  color: color-mix(in srgb, var(--fg) 93%, var(--muted) 7%);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--border-light) 52%, transparent);
   font-stretch: normal;
-  letter-spacing: normal;
+  letter-spacing: 0.01em;
 }
 
 .mermaid {
@@ -420,6 +417,22 @@ body.search-open {
   color: var(--accent);
 }
 
+:root[data-theme='light'] .nav a {
+  color: #2f2720;
+}
+
+:root[data-theme='light'] .nav a:hover {
+  background: #dccdbd;
+  border-color: #8b755f;
+  color: #1f1a14;
+}
+
+:root[data-theme='light'] .nav a.active {
+  background: #d3c1ae;
+  border-color: #6f5b47;
+  color: #2a2016;
+}
+
 .social {
   margin-top: auto;
   display: flex;
@@ -509,6 +522,10 @@ body.search-open {
   font-family: 'VT323', cursive;
   font-weight: 400;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .topbar-actions {
@@ -517,6 +534,7 @@ body.search-open {
   gap: 12px;
   margin-left: 0;
   justify-self: start;
+  min-width: 0;
 }
 
 .search-box {
@@ -635,7 +653,7 @@ body.search-open {
 }
 
 .right-sidebar-section[hidden] {
-  display: none !important;
+  display: none;
 }
 
 .right-sidebar-title {
@@ -679,6 +697,12 @@ body.search-open {
   color: var(--accent);
   border-left-color: var(--toc-link-active-border);
   background: var(--toc-link-hover-bg);
+}
+
+:root[data-theme='light'] .right-sidebar-list a:hover {
+  color: #2b231c;
+  border-left-color: #7a6652;
+  background: #e5d8ca;
 }
 
 .rs-title {
@@ -753,6 +777,18 @@ body.search-open {
   font-weight: 700;
   border-left-color: var(--toc-link-active-border);
   background: var(--toc-link-active-bg);
+}
+
+:root[data-theme='light'] .toc-item a:hover {
+  color: #2b231c;
+  border-left-color: #7a6652;
+  background: #e5d8ca;
+}
+
+:root[data-theme='light'] .toc-item a.active {
+  color: #201a14;
+  border-left-color: #6f5b47;
+  background: #dfd0c0;
 }
 
 .toc-item.toc-depth-1 a {
@@ -939,12 +975,14 @@ body.search-open {
 
 .post-prose .footnotes ol {
   list-style: decimal;
+  margin: 0;
   padding-left: 1.25rem;
 }
 
 .post-prose .footnotes ol > li {
   position: static;
   padding-left: 0;
+  margin: 0.35rem 0;
 }
 
 .post-prose .footnotes ol > li::before {
@@ -1213,19 +1251,10 @@ body.search-open {
   color: var(--muted);
 }
 
-.post-prose .footnotes ol {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.post-prose .footnotes li {
-  margin: 0.35rem 0;
-}
-
 .post-prose a[data-footnote-ref],
 .post-prose a[data-footnote-backref],
 .post-prose .data-footnote-backref {
-  text-decoration: none !important;
+  text-decoration: none;
   color: var(--accent);
 }
 
@@ -1250,7 +1279,7 @@ body.search-open {
 .post-prose a[data-footnote-ref]:hover,
 .post-prose a[data-footnote-backref]:hover,
 .post-prose .data-footnote-backref:hover {
-  text-decoration: none !important;
+  text-decoration: none;
   color: var(--accent-2);
 }
 
@@ -1637,7 +1666,7 @@ body.search-open {
   gap: 0.08em;
   line-height: 1;
   white-space: nowrap;
-  text-decoration: none !important;
+  text-decoration: none;
   text-underline-offset: 0;
 }
 
@@ -2369,19 +2398,19 @@ body.search-open {
 .post-prose .code-lang {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.02em;
-  color: color-mix(in srgb, var(--accent-2) 78%, #ffffff 22%);
+  color: color-mix(in srgb, var(--fg) 86%, var(--muted) 14%);
   text-transform: uppercase;
 }
 
 .post-prose .expressive-code .frame .title {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace !important;
   font-size: 0.82rem !important;
-  font-weight: 800 !important;
+  font-weight: 900 !important;
   letter-spacing: 0.02em !important;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent-2) 78%, #ffffff 22%) !important;
+  color: color-mix(in srgb, var(--fg) 86%, var(--muted) 14%) !important;
 }
 
 .post-prose .code-copy-btn {
