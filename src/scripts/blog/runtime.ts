@@ -1,5 +1,6 @@
 import { bindIconCopyButton, decodeHtmlEntities } from './copy';
 import { bindOnce } from './dom';
+import { initSearchUI } from './search';
 import { setupPostToc } from './toc';
 
 type BlogWindow = Window & {
@@ -10,6 +11,36 @@ type BlogWindow = Window & {
 
 const THEME_KEY = 'ui:bulb';
 let mermaidReady: Promise<any> | null = null;
+let mermaidDepBroken = false;
+
+const getErrorMessage = (err: unknown) => {
+  if (!err) return '';
+  if (typeof err === 'string') return err;
+  if (typeof err === 'object' && 'message' in err) {
+    return String((err as { message?: unknown }).message ?? '');
+  }
+  return String(err);
+};
+
+const isOutdatedOptimizeDepError = (err: unknown) => {
+  const message = getErrorMessage(err);
+  return /Outdated Optimize Dep|Failed to fetch dynamically imported module|ERR_ABORTED 504/i.test(message);
+};
+
+const recoverOutdatedMermaidDeps = (err: unknown) => {
+  if (!isOutdatedOptimizeDepError(err)) return false;
+  mermaidReady = null;
+  if (mermaidDepBroken) return true;
+  mermaidDepBroken = true;
+  if (import.meta.env.DEV) {
+    console.error(
+      'Mermaid optimized deps are stale. Stop dev server and run: rm -rf node_modules/.vite .astro && npm run dev -- --force'
+    );
+  } else {
+    console.error('Mermaid dependencies failed to load. Please refresh and check browser cache/network.');
+  }
+  return true;
+};
 
 const getPathname = () => window.location.pathname || '/';
 
@@ -74,23 +105,40 @@ const applyBulbUI = () => {
   btn.title = isOn ? 'Light mode' : 'Dark mode';
 };
 
+const loadMermaidModule = async () => {
+  // In dev, prefer direct module URL to avoid stale /node_modules/.vite/deps chunks.
+  if (import.meta.env.DEV) {
+    try {
+      return await import(/* @vite-ignore */ `/node_modules/mermaid/dist/mermaid.esm.min.mjs?t=${Date.now()}`);
+    } catch {
+      // Fall through to standard imports.
+    }
+  }
+
+  try {
+    return await import('mermaid/dist/mermaid.esm.min.mjs');
+  } catch {
+    return await import('mermaid');
+  }
+};
+
 const ensureMermaid = async () => {
   if (!mermaidReady) {
-    mermaidReady = (async () => {
-      try {
-        return await import('mermaid/dist/mermaid.esm.min.mjs');
-      } catch {
-        return await import('mermaid');
-      }
-    })().then((m) => {
-      const api = m.default ?? m;
-      api.initialize({
-        startOnLoad: false,
-        securityLevel: 'loose',
-        theme: 'dark',
+    mermaidReady = loadMermaidModule()
+      .then((m) => {
+        const api = m.default ?? m;
+        api.initialize({
+          startOnLoad: false,
+          securityLevel: 'loose',
+          theme: 'dark',
+        });
+        mermaidDepBroken = false;
+        return api;
+      })
+      .catch((err) => {
+        mermaidReady = null;
+        throw err;
       });
-      return api;
-    });
   }
   return mermaidReady;
 };
@@ -145,6 +193,7 @@ const ensureMermaidToolbar = (wrap: HTMLElement, container: HTMLElement) => {
 };
 
 const renderMermaid = async () => {
+  if (mermaidDepBroken) return;
   const mermaidPres = Array.from(
     document.querySelectorAll(
       'pre[data-language="mermaid"], pre.language-mermaid, pre.astro-code.language-mermaid, pre.astro-code[data-language="mermaid"]'
@@ -159,7 +208,13 @@ const renderMermaid = async () => {
 
   if (!mermaidPres.length && !classicCodes.length && !failedMermaidBlocks.length) return;
 
-  const mermaid = await ensureMermaid();
+  let mermaid: any;
+  try {
+    mermaid = await ensureMermaid();
+  } catch (err) {
+    if (recoverOutdatedMermaidDeps(err)) return;
+    throw err;
+  }
 
   const freshPres = new Set<HTMLElement>();
   mermaidPres.forEach((pre) => freshPres.add(pre));
@@ -205,18 +260,24 @@ const renderMermaid = async () => {
 
   for (const job of jobs) {
     let source = '';
+    let lastParseError: unknown = null;
     for (const candidate of job.candidates) {
       try {
         await mermaid.parse(candidate);
         source = candidate;
         break;
-      } catch {
+      } catch (err) {
+        lastParseError = err;
+        if (recoverOutdatedMermaidDeps(err)) return;
         // Try next candidate
       }
     }
 
     if (!source) {
-      console.error('Mermaid parse failed for all candidates', job.candidates);
+      console.error('Mermaid parse failed for all candidates', {
+        candidates: job.candidates,
+        error: getErrorMessage(lastParseError),
+      });
       continue;
     }
 
@@ -249,6 +310,7 @@ const renderMermaid = async () => {
       await mermaid.run({ nodes: [container] });
       container.dataset.mermaidDone = '1';
     } catch (err) {
+      if (recoverOutdatedMermaidDeps(err)) return;
       console.error('Mermaid render failed', { err, source });
       container.classList.add('mermaid-error');
       container.textContent = source;
@@ -560,6 +622,7 @@ const onPage = async () => {
   syncTopbar();
   syncSidebarActive();
   applyBulbUI();
+  initSearchUI();
   setupPostTables();
   setupPostImages();
   setupPostToc();

@@ -1,0 +1,150 @@
+---
+title: "Markdown Syntax Reference"
+description: "A complete walkthrough of supported Markdown and MDX syntax in this blog."
+date: 2026-02-17
+updated: 2026-02-17
+tags: ["markdown", "mdx", "syntax", "reference"]
+category: "Guides"
+cover: "/covers/cover.jpg"
+draft: false
+pinned: false
+---
+
+# Markdown Syntax Reference
+
+This post is a full checklist of Markdown and MDX features currently rendered in this blog.
+
+## Headings
+
+### Heading level 3
+
+#### Heading level 4
+
+##### Heading level 5
+
+###### Heading level 6
+
+## Text formatting
+
+Use **bold**, *italic*, and ***bold italic*** text.
+
+Use ~~strikethrough~~ and `inline code` in a sentence.
+
+You can also mark keyboard shortcuts like <kbd>Ctrl</kbd> + <kbd>K</kbd>.
+
+## Links
+
+- Internal link: [Go to Home](/)
+- External link: [Astro Docs](https://docs.astro.build)
+
+## Lists
+
+### Unordered list
+
+- First item
+- Second item
+  - Nested item A
+  - Nested item B
+- Third item
+
+### Ordered list
+
+1. Step one
+2. Step two
+3. Step three
+
+### Task list
+
+- [x] Write draft
+- [x] Add examples
+- [ ] Final proofreading
+
+## Blockquote and callouts
+
+> A normal quote block for highlighted text.
+
+> [!NOTE]
+> This is a note callout.
+
+> [!TIP]
+> This is a tip callout.
+
+> [!IMPORTANT]
+> This is an important callout.
+
+> [!WARNING]
+> This is a warning callout.
+
+> [!CAUTION]
+> This is a caution callout.
+
+## Table
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Headings | Supported | Includes h1 to h6 |
+| Lists | Supported | Ordered, unordered, tasks |
+| Mermaid | Supported | Flowchart and sequence |
+| Footnotes | Supported | GFM style |
+
+## Code blocks
+
+```js
+function greet(name) {
+  console.log(`Hello, ${name}!`);
+}
+
+greet('Astro');
+```
+
+```bash
+npm run dev
+npm run build
+```
+
+```json
+{
+  "name": "markdown-syntax-reference",
+  "type": "demo"
+}
+```
+
+## Mermaid diagrams
+
+```mermaid
+flowchart LR
+  A[Markdown File] --> B[Astro Content]
+  B --> C[Rendered Post]
+  C --> D[Browser]
+```
+
+```mermaid
+sequenceDiagram
+  autonumber
+  User->>Browser: Open markdown-syntax-reference
+  Browser->>Astro: Request page
+  Astro-->>Browser: Return HTML
+  Browser-->>User: Render content
+```
+
+## Image
+
+![Green pixel character sample](/covers/cover.jpg)
+
+## Details block
+
+<details>
+  <summary>Click to expand details</summary>
+
+  You can include additional context, checklists, or notes inside a collapsible block.
+</details>
+
+## Horizontal rule
+
+---
+
+## Footnote
+
+A sentence with a footnote reference.[^note1]
+
+[^note1]: This is a footnote rendered using GFM syntax.

@@ -1,0 +1,206 @@
+---
+title: "Mermaid Diagram Atlas"
+description: "A post dedicated to Mermaid diagrams, from basic flowcharts to advanced sequence and architecture views."
+date: 2026-02-17
+updated: 2026-02-17
+tags: ["mermaid", "diagrams", "visualization"]
+category: "Guides"
+draft: false
+pinned: false
+---
+
+# Mermaid Diagram Atlas
+
+## 1. Flowchart (Basic)
+
+```mermaid
+flowchart TD
+  A[Start] --> B{Is input valid?}
+  B -- Yes --> C[Process data]
+  B -- No --> D[Return error]
+  C --> E[Done]
+  D --> E
+```
+
+## 2. Flowchart (Subgraphs)
+
+```mermaid
+flowchart LR
+  subgraph Client
+    UI[UI]
+    Cache[Local Cache]
+  end
+
+  subgraph Server
+    API[API Gateway]
+    DB[(Database)]
+  end
+
+  UI --> Cache
+  Cache --> API
+  API --> DB
+  DB --> API
+  API --> UI
+```
+
+## 3. Sequence Diagram
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor User
+  participant Browser
+  participant Astro
+  participant CDN
+
+  User->>Browser: Open /posts/mermaid-diagram-atlas
+  Browser->>CDN: Fetch static assets
+  CDN-->>Browser: CSS + JS
+  Browser->>Astro: Request page HTML
+  Astro-->>Browser: Rendered HTML
+  Browser-->>User: Display page
+```
+
+## 4. Class Diagram
+
+```mermaid
+classDiagram
+  class Post {
+    +string title
+    +string slug
+    +Date updated
+    +render()
+  }
+
+  class SearchIndex {
+    +add(post)
+    +query(term)
+  }
+
+  class TocBuilder {
+    +scan(headings)
+    +highlight()
+  }
+
+  SearchIndex --> Post
+  TocBuilder --> Post
+```
+
+## 5. State Diagram
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Loading: request()
+  Loading --> Success: 200 OK
+  Loading --> Error: request failed
+  Error --> Loading: retry
+  Success --> Idle: reset
+```
+
+## 6. Entity Relationship (ER)
+
+```mermaid
+erDiagram
+  AUTHOR ||--o{ POST : writes
+  POST ||--o{ COMMENT : has
+  POST }o--o{ TAG : labeled
+
+  AUTHOR {
+    string id
+    string name
+  }
+
+  POST {
+    string id
+    string title
+    date published_at
+  }
+
+  COMMENT {
+    string id
+    string content
+  }
+
+  TAG {
+    string id
+    string name
+  }
+```
+
+## 7. Gantt Chart
+
+```mermaid
+gantt
+  title Blog Release Timeline
+  dateFormat  YYYY-MM-DD
+  section Draft
+  Write outline        :a1, 2026-02-01, 2d
+  Draft content        :a2, after a1, 3d
+  section Review
+  Technical review     :b1, 2026-02-06, 2d
+  Edit and polish      :b2, after b1, 2d
+  section Publish
+  Final checks         :c1, 2026-02-10, 1d
+  Publish              :c2, after c1, 1d
+```
+
+## 8. Journey Diagram
+
+```mermaid
+journey
+  title Reader Journey
+  section Discover
+    See post link: 4: Reader
+    Open article: 5: Reader
+  section Read
+    Scan headings: 4: Reader
+    Inspect diagrams: 5: Reader
+  section Act
+    Share article: 3: Reader
+    Bookmark for later: 4: Reader
+```
+
+## 9. Git Graph
+
+```mermaid
+gitGraph
+  commit id: "init"
+  branch feature/mermaid
+  checkout feature/mermaid
+  commit id: "add-flowchart"
+  commit id: "add-sequence"
+  checkout main
+  merge feature/mermaid
+  commit id: "release"
+```
+
+## 10. Mindmap
+
+```mermaid
+mindmap
+  root((Mermaid))
+    Basics
+      Flowchart
+      Sequence
+      Class
+    Data
+      ER
+      State
+      Pie
+    Planning
+      Gantt
+      Journey
+      GitGraph
+```
+
+## 11. Pie Chart
+
+```mermaid
+pie showData
+  title Content Types in This Atlas
+  "Flow and Sequence" : 35
+  "Architecture and Data" : 30
+  "Planning and Process" : 25
+  "Other" : 10
+```

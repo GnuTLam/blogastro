@@ -130,6 +130,10 @@ const fmt = new Intl.DateTimeFormat('en-US', {
             </button>
             <div class="search-box">
               <input type="search" placeholder="Search" class="search" aria-label="Search" />
+              <div class="search-panel" data-search-panel hidden>
+                <div class="search-panel-summary" data-search-summary></div>
+                <ul class="search-results" data-search-results></ul>
+              </div>
             </div>
           </div>
         </div>
