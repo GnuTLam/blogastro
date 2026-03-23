@@ -40,7 +40,8 @@ flowchart LR
   Cache --> API
   API --> DB
   DB --> API
-  API --> UI
+  API --> Cache
+  Cache --> UI
 ```
 
 ## 3. Sequence Diagram
@@ -53,12 +54,12 @@ sequenceDiagram
   participant Astro
   participant CDN
 
-  User->>Browser: Open /posts/mermaid-diagram-atlas
+  User->>Browser: Open atlas post
   Browser->>CDN: Fetch static assets
-  CDN-->>Browser: CSS + JS
+  CDN-->>Browser: Return CSS + JS
   Browser->>Astro: Request page HTML
   Astro-->>Browser: Rendered HTML
-  Browser-->>User: Display page
+  Browser-->>User: Show page
 ```
 
 ## 4. Class Diagram
@@ -90,10 +91,11 @@ classDiagram
 
 ```mermaid
 stateDiagram-v2
+  direction LR
   [*] --> Idle
-  Idle --> Loading: request()
-  Loading --> Success: 200 OK
-  Loading --> Error: request failed
+  Idle --> Loading: request
+  Loading --> Success: ok
+  Loading --> Error: failed
   Error --> Loading: retry
   Success --> Idle: reset
 ```
@@ -134,6 +136,7 @@ erDiagram
 gantt
   title Blog Release Timeline
   dateFormat  YYYY-MM-DD
+  axisFormat  %m/%d
   section Draft
   Write outline        :a1, 2026-02-01, 2d
   Draft content        :a2, after a1, 3d
@@ -151,14 +154,14 @@ gantt
 journey
   title Reader Journey
   section Discover
-    See post link: 4: Reader
-    Open article: 5: Reader
+    See post: 4: Reader
+    Open post: 5: Reader
   section Read
     Scan headings: 4: Reader
-    Inspect diagrams: 5: Reader
+    Read diagrams: 5: Reader
   section Act
-    Share article: 3: Reader
-    Bookmark for later: 4: Reader
+    Share post: 3: Reader
+    Bookmark: 4: Reader
 ```
 
 ## 9. Git Graph
@@ -168,11 +171,11 @@ gitGraph
   commit id: "init"
   branch feature/mermaid
   checkout feature/mermaid
-  commit id: "add-flowchart"
-  commit id: "add-sequence"
+  commit id: "flow"
+  commit id: "seq"
   checkout main
   merge feature/mermaid
-  commit id: "release"
+  commit id: "rel"
 ```
 
 ## 10. Mindmap
@@ -181,7 +184,7 @@ gitGraph
 mindmap
   root((Mermaid))
     Basics
-      Flowchart
+      Flow
       Sequence
       Class
     Data
@@ -191,7 +194,7 @@ mindmap
     Planning
       Gantt
       Journey
-      GitGraph
+      Git
 ```
 
 ## 11. Pie Chart
